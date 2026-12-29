@@ -6,6 +6,7 @@ import { ecrire, nouvelId } from './base.js';
 import { nouveauxTampons } from './jeu.js';
 import { raccourcis, lireCoins } from './page-bonus.js';
 import { ligneTouche, compterTouches, aCompleter, badge, CAUSES } from './page-gants.js';
+import { carteBilan, rappelBilan } from './page-coin.js';
 import { bandeTampons, feterTampons } from './page-jeu.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
@@ -89,7 +90,8 @@ export async function detailSortie(id) {
         ${s.participants.length ? html`<p>${brut(icone('gens'))} ${s.participants.join(', ')}</p>` : ''}
         ${meteo ? html`<p>${brut(icone('meteo'))} ${meteo}</p>` : ''}${s.note ? html`<p class="note">${s.note}</p>` : ''}
         <a class="bouton" href="#/sortie/${id}/modifier">${brut(icone('crayon'))} Modifier</a></div>
-      ${s.terminee ? resume(s, liste, tr) : ''}
+      ${s.terminee ? resume(s, liste, tr) : rappelBilan(s, sorties)}
+      ${s.terminee ? carteBilan(s) : ''}
       ${!s.terminee && s.date === jourLocal() ? html`<a class="bouton principal" href="#/gants?sortie=${id}">${brut(icone('gants'))} Mode gants</a>` : ''}
       <h2>${liste.length ? pluriel(liste.length, 'prise') : 'Pas encore de prise'}</h2>
       ${liste.length ? html`<ul class="liste">${liste.map(lignePrise)}</ul>` : ''}

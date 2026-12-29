@@ -9,6 +9,7 @@ import { journal, detailSortie, formulaireSortie } from './page-journal.js';
 import { aide, noeuds, montages, relacher, mordPas, checklist } from './page-aide.js';
 import { pageStats, pageCoins, detailCoin, formulaireCoin, galerie } from './page-bonus.js';
 import { modeGants, formulaireTouche } from './page-gants.js';
+import { formulaireBilan, pageCompetences, pageBoite, formulaireMateriel, musee } from './page-coin.js';
 import { pageTampons, pageDuel } from './page-jeu.js';
 import { pageReglages } from './page-reglages.js';
 
@@ -27,6 +28,12 @@ const ROUTES = [
   [/^nouvelle-sortie$/, () => formulaireSortie(null)],
   [/^sortie\/([\w-]+)$/, (i) => detailSortie(i)],
   [/^sortie\/([\w-]+)\/modifier$/, (i) => formulaireSortie(i)],
+  [/^sortie\/([\w-]+)\/bilan$/, (i) => formulaireBilan(i)],
+  [/^competences$/, () => pageCompetences()],
+  [/^boite$/, () => pageBoite()],
+  [/^nouveau-materiel$/, () => formulaireMateriel(null)],
+  [/^materiel\/([\w-]+)$/, (i) => formulaireMateriel(i)],
+  [/^musee$/, () => musee()],
   [/^aide$/, () => aide()],
   [/^noeuds$/, () => noeuds()],
   [/^montages$/, () => montages()],

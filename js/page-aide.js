@@ -1,6 +1,8 @@
 import { html, brut, bulle, message, confirmer } from './outils.js';
 import { bouchon, icone } from './dessins.js';
 import { dessinNoeud, dessinMontage, dessinGeste } from './dessins-aide.js';
+import { medailleMenu, boite } from './dessins-coin.js';
+import { COMPETENCES, lireCompetences, lireBoite } from './page-coin.js';
 import { QUESTIONS, classer, eauFroide } from './conseils.js';
 import { lire, ecrire, nouvelId } from './base.js';
 
@@ -10,13 +12,16 @@ const lireListe = async () => (await lire('reglages', 'checklist'))?.lignes || l
 const garderListe = (lignes) => ecrire([['mettre', 'reglages', { id: 'checklist', lignes }]]);
 
 export async function aide() {
-  const l = await lireListe();
+  const [l, faites, objets] = await Promise.all([lireListe(), lireCompetences(), lireBoite()]);
+  const achats = objets.filter((x) => x.etat === 'achat').length;
   const entree = (h, dessin, titre, texte, c = '') => html`<a class="${c}" href="#/${h}">${brut(dessin)}<span><b>${titre}</b><small>${texte}</small></span></a>`;
   return {
     onglet: 'aide', titre: 'Coup de main', memoire: true,
     corps: html`<div class="menu">
       ${entree('mord-pas', bouchon(), 'Ça ne mord pas ?', '4 questions, 3 idées à essayer', 'vedette')}
       ${entree('checklist', dessinGeste('epuisette'), 'Préparer mes affaires', `${l.filter((x) => x.coche).length} sur ${l.length} dans le sac`)}
+      ${entree('boite', boite(), 'Ma boîte à pêche', achats ? `${achats} à acheter` : 'Matériel, prêts et achats')}
+      ${entree('competences', medailleMenu(), 'Mes compétences', `${faites.size} sur ${COMPETENCES.length} validées`)}
       ${entree('relacher', dessinGeste('relacher'), 'Décrocher et relâcher', 'Sans abîmer le poisson')}
       ${entree('noeuds', dessinNoeud.boucle(4), 'Trois nœuds faciles', 'Pas à pas')}
       ${entree('montages', dessinMontage('leurre'), 'Trois montages', 'Flotteur, plombée, leurre souple')}</div>`,

@@ -2,8 +2,8 @@
 // RÈGLE D'OR : une mise à jour ne supprime jamais un magasin ni un champ. Pour évoluer,
 // augmenter VERSION_BASE et ajouter un bloc « if (ancienne < N) » qui ne fait qu'ajouter.
 export const NOM_BASE = 'carnet-de-peche';
-const VERSION_BASE = 3;
-export const MAGASINS = ['prises', 'sorties', 'especes', 'photos', 'reglages', 'lieux', 'touches'];
+const VERSION_BASE = 4;
+export const MAGASINS = ['prises', 'sorties', 'especes', 'photos', 'reglages', 'lieux', 'touches', 'competences', 'materiel'];
 
 let ouverture;
 export function ouvrir() {
@@ -21,6 +21,7 @@ export function ouvrir() {
       }
       if (ancienne < 2) db.createObjectStore('lieux', { keyPath: 'id' }); // « Mes coins »
       if (ancienne < 3) db.createObjectStore('touches', { keyPath: 'id' }); // touches et ratés, à part des prises
+      if (ancienne < 4) for (const m of ['competences', 'materiel']) db.createObjectStore(m, { keyPath: 'id' }); // médailles et boîte à pêche
     };
     r.onsuccess = () => {
       r.result.onversionchange = () => { r.result.close(); ouverture = null; };

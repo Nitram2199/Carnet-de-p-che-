@@ -4,6 +4,7 @@ import { ESPECES } from './especes.js';
 import { poisson, icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros } from './donnees.js';
 import { ecrire } from './base.js';
+import { vignetteMusee } from './dessins-coin.js';
 import { lignePrise } from './page-journal.js';
 
 export async function encyclopedie() {
@@ -19,6 +20,7 @@ export async function encyclopedie() {
       <div class="compteur"><strong>${vus.size} / ${total}</strong> ${vus.size > 1 ? 'découverts' : 'découvert'}
         <div class="jauge" aria-hidden="true"><i style="width:${(vus.size / total) * 100}%"></i></div></div>
       ${bulle(html`${salut()}${mot}`)}
+      <a class="vers-musee" href="#/musee">${brut(vignetteMusee())}<span><b>Mon musée</b><small>${vus.size ? 'Tes poissons nagent ici' : 'L’aquarium est encore vide'}</small></span></a>
       <ul class="grille">${ESPECES.map((e) => html`<li><a class="tuile ${vus.has(e.id) ? 'trouve' : ''}" href="#/poisson/${e.id}">
         ${brut(poisson(e.id, { gris: !vus.has(e.id) }))}<span>${e.nom}</span><span class="cache-visuel">${vus.has(e.id) ? 'découvert' : 'pas encore découvert'}</span></a></li>`)}</ul>`,
   };
