@@ -1,0 +1,28 @@
+// Rend l'application disponible sans réseau.
+// À CHAQUE MISE À JOUR : changer VERSION (et ajouter les nouveaux fichiers à la liste).
+// Ce fichier ne touche jamais au carnet : les prises et photos sont dans IndexedDB, pas ici.
+const VERSION = '1.0.0';
+const PREFIXE = 'carnet-de-peche-';
+const CACHE = PREFIXE + VERSION;
+const FICHIERS = [
+  './', 'index.html', 'style.css', 'manifest.webmanifest',
+  'js/app.js', 'js/base.js', 'js/dessins.js', 'js/donnees.js', 'js/especes.js', 'js/outils.js', 'js/sauvegarde.js',
+  'js/page-journal.js', 'js/page-poissons.js', 'js/page-prise.js', 'js/page-reglages.js',
+  'polices/fredoka.woff2', 'polices/nunito.woff2',
+  'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-masque-512.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })))));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((n) => n.startsWith(PREFIXE) && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', (e) => { if (e.data === 'installer') self.skipWaiting(); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE).then(async (c) => {
+    const trouve = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await c.match('index.html'));
+    return trouve || fetch(e.request);
+  }));
+});

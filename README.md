@@ -1,0 +1,9 @@
+# Carnet de Pêche
+
+Journal de pêche pour téléphone, utilisable sans réseau. Aucun compte, aucun serveur : le carnet reste dans le téléphone.
+
+- **Mettre à jour** : modifier les fichiers, puis changer `VERSION` dans `sw.js` (ajouter tout nouveau fichier à `FICHIERS`). L'application propose alors la mise à jour.
+- **Ne jamais** renommer la base ni supprimer un magasin dans `js/base.js`, et garder la même adresse de site : le carnet est lié à cette adresse.
+- **Tester** (Node et Playwright) : `node tests/etape1.mjs carnet & node tests/etape1.mjs import & wait`
+
+Dessins originaux. Polices Fredoka et Nunito : licence SIL OFL (voir `polices/`).

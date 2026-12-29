@@ -1,0 +1,94 @@
+// Démarrage et navigation entre les pages.
+import { html, brut, libererPhotos, fenetre } from './outils.js';
+import { icone, bouchon } from './dessins.js';
+import { encyclopedie, fiche, modifierRegles } from './page-poissons.js';
+import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
+import { journal, detailSortie, formulaireSortie } from './page-journal.js';
+import { pageReglages } from './page-reglages.js';
+
+const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['reglages', 'Réglages']];
+const ROUTES = [
+  [/^poissons$/, () => encyclopedie()],
+  [/^poisson\/([\w-]+)$/, (i) => fiche(i)],
+  [/^regles\/([\w-]+)$/, (i) => modifierRegles(i)],
+  [/^nouvelle-prise$/, (_, q) => formulairePrise(null, q)],
+  [/^prise\/([\w-]+)$/, (i) => detailPrise(i)],
+  [/^prise\/([\w-]+)\/modifier$/, (i, q) => formulairePrise(i, q)],
+  [/^journal$/, () => journal()],
+  [/^nouvelle-sortie$/, () => formulaireSortie(null)],
+  [/^sortie\/([\w-]+)$/, (i) => detailSortie(i)],
+  [/^sortie\/([\w-]+)\/modifier$/, (i) => formulaireSortie(i)],
+  [/^reglages$/, () => pageReglages()],
+];
+const page = document.getElementById('page');
+const barre = document.getElementById('barre');
+const positions = new Map();
+let actuelle = null; let tour = 0;
+
+// Remplace la page en cours, pour que « retour » ne ramène pas à un formulaire déjà enregistré
+const aller = (h) => (location.hash === h ? afficher() : location.replace(h));
+
+async function afficher() {
+  const moi = ++tour;
+  const chemin = location.hash.replace(/^#\/?/, '') || 'poissons';
+  const [route, requete] = chemin.split('?');
+  if (actuelle?.memoire && actuelle.route !== route) positions.set(actuelle.route, actuelle.defilement);
+  let vue = null;
+  try {
+    for (const [r, f] of ROUTES) { const m = route.match(r); if (m) { vue = await f(m[1], new URLSearchParams(requete)); break; } }
+  } catch (e) {
+    console.error(e);
+    vue = { onglet: null, titre: 'Oups', corps: html`<div class="carte"><p>Le carnet n’a pas pu s’ouvrir. Tes données ne sont pas effacées. Ferme l’application et rouvre-la.</p><p>Si tu es en navigation privée, ouvre une fenêtre normale.</p></div>` };
+  }
+  if (moi !== tour) return;
+  if (!vue) { location.replace('#/poissons'); return; }
+  const memePage = actuelle?.route === route;
+  page.innerHTML = html`<h1 tabindex="-1">${vue.titre}</h1>${vue.corps}`;
+  page.className = memePage ? '' : 'entree';
+  document.title = `${vue.titre} · Carnet de Pêche`;
+  barre.innerHTML = vue.formulaire
+    ? html`<div class="actions"><button type="button" class="bouton" id="annuler">Annuler</button><button type="submit" form="formulaire" class="bouton prise" id="valider">Enregistrer</button></div>`
+    : html`<div class="actions">${vue.retour ? html`<a class="bouton rond" href="${vue.retour}" aria-label="Retour">${brut(icone('retour'))}</a>` : ''}
+        <a class="bouton prise" href="#/nouvelle-prise${vue.sortie ? `?sortie=${vue.sortie}` : ''}">${brut(icone('hamecon'))} J’ai une prise !</a></div>
+      <nav aria-label="Onglets du carnet">${ONGLETS.map(([id, nom]) => html`<a href="#/${id}" class="${id}" ${vue.onglet === id ? 'aria-current="page"' : ''}>${brut(icone(id))}<span>${nom}</span></a>`)}</nav>`;
+  barre.querySelector('#annuler')?.addEventListener('click', () => { vue.annuler?.(); aller(vue.retour); });
+  vue.apres?.(page, aller, afficher);
+  libererPhotos(page);
+  actuelle = { route, memoire: vue.memoire, defilement: 0 };
+  if (!memePage) {
+    scrollTo(0, vue.memoire ? positions.get(route) || 0 : 0);
+    page.querySelector('h1').focus({ preventScroll: true });
+  }
+}
+addEventListener('scroll', () => { if (actuelle) actuelle.defilement = scrollY; }, { passive: true });
+addEventListener('hashchange', afficher);
+
+async function demarrer() {
+  document.getElementById('logo').innerHTML = bouchon();
+  const enCours = brouillon.lire();
+  await afficher();
+  if (enCours && !location.hash.startsWith('#/nouvelle-prise')) {
+    const r = await fenetre({ titre: 'Tu avais une prise en cours', contenu: html`<p>Veux-tu la terminer ? Seule la photo est à reprendre.</p>`, boutons: [['oui', 'Oui, terminer', 'principal'], ['non', 'Non, l’oublier', '']] });
+    if (r === 'oui') location.hash = '#/nouvelle-prise?reprise=1'; else if (r === 'non') brouillon.jeter();
+  } else if (enCours && !location.hash.includes('reprise')) location.replace('#/nouvelle-prise?reprise=1');
+}
+demarrer();
+
+// Fonctionnement hors ligne et mises à jour
+if ('serviceWorker' in navigator) {
+  let demande = false;
+  const proposer = (sw) => {
+    const z = document.getElementById('mise-a-jour');
+    z.hidden = false;
+    z.querySelector('button').onclick = () => { demande = true; sw.postMessage('installer'); };
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (demande) location.reload(); });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((r) => {
+    if (r.waiting && navigator.serviceWorker.controller) proposer(r.waiting);
+    r.addEventListener('updatefound', () => {
+      const sw = r.installing;
+      sw.addEventListener('statechange', () => { if (sw.state === 'installed' && r.active) proposer(sw); });
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+  }).catch((e) => console.error('Hors ligne indisponible', e));
+}

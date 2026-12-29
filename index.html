@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet de Pêche</title>
+<meta name="description" content="Mon journal de pêche, utilisable sans réseau.">
+<meta name="theme-color" content="#a9ddd6">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet Pêche">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preload" href="polices/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header><span id="logo"></span><b>Carnet de Pêche</b></header>
+<div id="mise-a-jour" role="status" hidden><span>Une nouvelle version est prête. Ton carnet est conservé.</span><button type="button" class="bouton">Mettre à jour</button></div>
+<main id="page"></main>
+<div id="barre"></div>
+<div id="message" role="status"></div>
+<noscript>Active JavaScript pour ouvrir ton carnet.</noscript>
+</body>
+</html>
