@@ -27,3 +27,12 @@ export function statistiques({ prises, sorties }, espece = '') {
   };
 }
 export const memeLieu = (a, b) => !!cle(a) && cle(a) === cle(b);
+
+// Touches et ratés : comptés à part, jamais mélangés aux prises
+export function statsTouches(touches, causes) {
+  return {
+    touches: touches.filter((t) => t.type === 'touche').length, rates: touches.filter((t) => t.type === 'rate').length,
+    causes: compter(touches, (t) => (t.type === 'rate' ? causes[t.cause] : '')), appats: compter(touches, (t) => t.appat),
+    heures: HEURES.map(([nom, de, a]) => ({ nom, nb: touches.filter((t) => { const h = new Date(t.date).getHours(); return h >= de && h < a; }).length })),
+  };
+}

@@ -114,6 +114,21 @@ input:focus, textarea:focus, select:focus { border-color: var(--lagon); outline:
 @keyframes entree { from { opacity: 0; transform: translateY(10px); } } @keyframes pop { from { opacity: 0; scale: .9; } 70% { scale: 1.03; } }
 @keyframes flotte { 50% { transform: translateY(5px) rotate(4deg); } } @keyframes nage { 50% { transform: translate(-6px, 4px) rotate(-1.5deg); } }
 @keyframes couleurs { from, 35% { filter: brightness(0) opacity(.3); } }
+/* Mode gants : tout l'écran, trois très gros boutons */
+.gants { overflow: hidden; } body.gants :is(header, #barre, #neige, #guirlande, #paysage, #mise-a-jour) { display: none; }
+.gants #page { position: fixed; inset: 0; z-index: 4; max-width: 560px; margin: auto; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(14px + var(--bas)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: auto; }
+.gants #page::before { display: none; } .gants h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gants .bouton { margin: 0; flex: none; }
+.gants-haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .gants-haut p { margin: 0; min-width: 0; line-height: 1.25; } .gants-haut p > * { display: block; } .gants-haut b { font-size: 1.3rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .gants-haut .rond { width: 64px; height: 64px; border-radius: 32px; padding: 0; background: #fff; }
+.geant { flex: 1 1 0; min-height: 92px; display: flex; align-items: center; justify-content: center; gap: 16px; position: relative; border: 0; border-radius: 36px; color: var(--encre); font: 700 clamp(2.2rem, 11vw, 3.2rem)/1 var(--titre); cursor: pointer; touch-action: manipulation; transition: transform .1s; } .geant:active { transform: translateY(6px); box-shadow: none !important; } .geant b { font-weight: 700; } .geant .icone { width: 1.25em; height: 1.25em; }
+.geant.prise { background: var(--jaune); box-shadow: 0 7px 0 var(--jaune-fonce); } .geant.touche { background: var(--lagon-clair); box-shadow: 0 7px 0 #4d9fab; } .geant.rate { background: #f8c9ba; box-shadow: 0 7px 0 #cf8f7c; }
+.geant .nb { position: absolute; top: 14px; right: 16px; min-width: 48px; padding: 6px 12px; border-radius: 24px; background: #fff; font-size: 1.6rem; text-align: center; } .geant .nb:empty { display: none; } .geant.note { animation: note .5s; } @keyframes note { 30% { filter: brightness(1.25); scale: .95; } }
+.gants-bas { display: flex; align-items: center; gap: 12px; } .gants-bas p { flex: 1; margin: 0; font-weight: 800; line-height: 1.25; } .gants-bas .bouton { width: auto; min-width: 130px; min-height: 72px; border-radius: 36px; font-size: 1.3rem; } .gants-bas .bouton:disabled { visibility: hidden; }
+.actions .gants-lien { width: 72px !important; flex-direction: column; gap: 0; background: var(--eau-claire) !important; } .gants-lien small { font: 600 .95rem/1 var(--titre); color: var(--encre); }
+.rond-icone { flex: none; display: grid; place-items: center; width: 56px; height: 56px; margin: 0 18px; border-radius: 50%; background: #fff; color: var(--lagon); } .rond-icone .icone { width: 32px; height: 32px; vertical-align: 0; } .ligne.rate { background: #fbe3da; } .ligne.rate .rond-icone { color: var(--rouge); }
+.etiquette.completer { white-space: nowrap; margin-top: 4px; display: inline-block; justify-self: start; border: 2px solid var(--jaune-fonce); background: #ffd666; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .trois .chiffre { margin: 0; } .trois .chiffre b { font-size: 1.8rem; }
+@media (max-width: 350px) { .geant .nb { top: 8px; right: 8px; min-width: 40px; padding: 4px 8px; font-size: 1.4rem; } .rond-icone { margin: 0 4px; } .ligne .poisson { width: 72px; } .actions .prise { padding: 8px; } }
 /* Décor de fin d'année : toujours derrière les pages, jamais sur le texte */
 #neige, #guirlande, #paysage, #branche { display: none; }
 .noel #neige { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }

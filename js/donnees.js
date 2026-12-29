@@ -3,10 +3,10 @@ import { toutLire } from './base.js';
 import { ESPECES } from './especes.js';
 
 export async function charger() {
-  const [prises, sorties, especes] = await Promise.all(['prises', 'sorties', 'especes'].map(toutLire));
-  prises.sort((a, b) => b.date.localeCompare(a.date));
+  const [prises, sorties, especes, touches] = await Promise.all(['prises', 'sorties', 'especes', 'touches'].map(toutLire));
+  for (const l of [prises, touches]) l.sort((a, b) => b.date.localeCompare(a.date));
   sorties.sort((a, b) => b.date.localeCompare(a.date) || b.creeLe - a.creeLe);
-  return { prises, sorties, perso: new Map(especes.map((e) => [e.id, e])) };
+  return { prises, sorties, touches, perso: new Map(especes.map((e) => [e.id, e])) };
 }
 export const decouvertes = (prises) => { const d = new Set(prises.map((p) => p.especeId)); return new Set(ESPECES.filter((e) => d.has(e.id)).map((e) => e.id)); };
 
@@ -25,4 +25,4 @@ export function plusGros(prises) {
   const g = prises.filter((p) => p.poidsG);
   return g.length ? g.reduce((a, b) => (b.poidsG > a.poidsG ? b : a)) : null;
 }
-export const pecheursConnus = ({ prises, sorties }) => [...sorties.flatMap((s) => s.participants), ...prises.map((p) => p.pecheur)];
+export const pecheursConnus = ({ prises, sorties, touches = [] }) => [...sorties.flatMap((s) => s.participants), ...[...prises, ...touches].map((p) => p.pecheur)];

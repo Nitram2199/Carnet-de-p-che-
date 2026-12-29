@@ -209,6 +209,10 @@ const ICONES = {
   reglages: '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>',
   hamecon: '<circle cx="15" cy="4" r="2"/><path d="M15 6v9a5 5 0 0 1-10 0v-3l3 3"/>',
   aide: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 2M12 17v.1"/>',
+  fermer: '<path d="M5 5l14 14M19 5L5 19"/>',
+  gants: '<path d="M8 17v-3.5L4.7 11a1.9 1.9 0 012.5-2.800L8 8.800V7a4.5 4.5 0 019 0v10z"/><path d="M7 17h11v4H7z"/>',
+  touche: '<path d="M12 2.500v3M8.5 5.500h7V10a3.5 3.5 0 01-7 0zM8.5 8.500h7"/><path d="M2.5 16.500q3.2-3 6.4 0t6.4 0 6.2 0M6 21q3-2.5 6 0t6 0"/>',
+  rate: '<path d="M12.5 2.500V14a4 4 0 01-8 0v-2.500l3 2"/><path d="M15 14.500l6 6M21 14.500l-6 6"/>',
   stats: '<path d="M4 20h16M7 16v-4M12 16V5M17 16V9"/>',
   poubelle: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   retour: '<path d="M14 5l-7 7 7 7"/>',
@@ -219,6 +223,6 @@ const ICONES = {
   photo: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   alerte: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.1"/>',
-  etoile: '<path d="M12 3l2.7 5.7 6.3.8-4.600 4.3 1.2 6.200L12 17l-5.600 3 1.2-6.200L3 9.500l6.3-.8z"/>',
+  etoile: '<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.200L12 17l-5.6 3 1.2-6.200L3 9.500l6.3-.8z"/>',
 };
 export const icone = (nom) => `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nom] || ''}</svg>`;

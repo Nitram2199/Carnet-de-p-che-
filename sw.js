@@ -1,13 +1,13 @@
 // Rend l'application disponible sans réseau.
 // À CHAQUE MISE À JOUR : changer VERSION (et ajouter les nouveaux fichiers à la liste).
 // Ce fichier ne touche jamais au carnet : les prises et photos sont dans IndexedDB, pas ici.
-const VERSION = '4.1.0';
+const VERSION = '5.0.0';
 const PREFIXE = 'carnet-de-peche-';
 const CACHE = PREFIXE + VERSION;
 const FICHIERS = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/app.js', 'js/base.js', 'js/dessins.js', 'js/dessins-aide.js', 'js/donnees.js', 'js/especes.js', 'js/outils.js', 'js/sauvegarde.js',
-  'js/conseils.js', 'js/jeu.js', 'js/fetes.js', 'js/stats.js', 'js/page-bonus.js', 'js/dessins-jeu.js', 'js/page-jeu.js', 'js/page-aide.js', 'js/page-journal.js', 'js/page-poissons.js', 'js/page-prise.js', 'js/page-reglages.js',
+  'js/conseils.js', 'js/jeu.js', 'js/fetes.js', 'js/page-gants.js', 'js/stats.js', 'js/page-bonus.js', 'js/dessins-jeu.js', 'js/page-jeu.js', 'js/page-aide.js', 'js/page-journal.js', 'js/page-poissons.js', 'js/page-prise.js', 'js/page-reglages.js',
   'polices/fredoka.woff2', 'polices/nunito.woff2',
   'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-masque-512.png',
 ];

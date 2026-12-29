@@ -5,6 +5,7 @@ import { charger, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, nouvelId } from './base.js';
 import { nouveauxTampons } from './jeu.js';
 import { raccourcis, lireCoins } from './page-bonus.js';
+import { ligneTouche, compterTouches, aCompleter, badge, CAUSES } from './page-gants.js';
 import { bandeTampons, feterTampons } from './page-jeu.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
@@ -12,7 +13,7 @@ const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige'
 export function lignePrise(p) {
   const e = especeParId(p.especeId);
   const infos = [p.tailleCm && `${fr(p.tailleCm)} cm`, p.poidsG && poids(p.poidsG), p.pecheur].filter(Boolean).join(' · ');
-  return html`<li><a class="ligne" href="#/prise/${p.id}">${brut(poisson(p.especeId))}<span><b>${e.nom}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(p.date)}, ${heure(p.date)}</small></span></a></li>`;
+  return html`<li><a class="ligne" href="#/prise/${p.id}${p.aCompleter ? '/modifier' : ''}">${brut(poisson(p.especeId))}<span><b>${p.aCompleter ? 'Prise' : e.nom}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(p.date)}, ${heure(p.date)}</small>${p.aCompleter ? badge : ''}</span></a></li>`;
 }
 
 function etat(s) {
@@ -23,30 +24,45 @@ function etat(s) {
 }
 
 export async function journal() {
-  const { prises, sorties } = await charger();
+  const donnees = await charger(); const { prises, sorties, touches } = donnees;
+  const attente = aCompleter(donnees);
   const connues = new Set(sorties.map((s) => s.id));
   const seules = prises.filter((p) => !connues.has(p.sortieId));
-  const inconnues = prises.filter((p) => p.especeId === 'inconnue');
+  const touchesSeules = touches.filter((t) => !connues.has(t.sortieId));
+  const inconnues = prises.filter((p) => p.especeId === 'inconnue' && !p.aCompleter);
   const auj = sorties.find((s) => s.date === jourLocal() && !s.terminee);
   const mot = auj ? 'C’est le grand jour ! Tes prises iront toutes seules dans la sortie d’aujourd’hui.'
     : sorties.length ? 'Même une sortie sans poisson mérite sa page. Le bon air, ça compte !' : 'Crée ta première sortie, je m’occupe des pages.';
   return {
     onglet: 'journal', titre: 'Mon journal', memoire: true,
     corps: html`${bulle(mot)}
+      ${attente.length ? html`<section class="carte" id="a-completer"><h2>${attente.length} à compléter</h2><p>Notées avec le mode gants. Touche une ligne pour ajouter les détails.</p>
+        <ul class="liste">${attente.slice(0, 5).map((x) => (x.type ? ligneTouche(x) : lignePrise(x)))}</ul>${attente.length > 5 ? html`<p class="petit">Et ${pluriel(attente.length - 5, 'autre')} ensuite.</p>` : ''}
+        ${attente.some((x) => x.type) ? html`<button type="button" class="bouton" id="laisser">Laisser les touches et ratés comme ça</button>` : ''}</section>` : ''}
       <a class="bouton principal" href="#/nouvelle-sortie">${brut(icone('plus'))} Nouvelle sortie</a>
       ${raccourcis()}
       ${bandeTampons({ prises, sorties })}
       ${inconnues.length ? html`<section class="carte"><h2>À identifier</h2><ul class="liste">${inconnues.map(lignePrise)}</ul></section>` : ''}
       <ul class="liste sorties">${sorties.map((s) => {
-        const nb = prises.filter((p) => p.sortieId === s.id).length; const [c, t] = etat(s);
-        return html`<li><a class="carte sortie" href="#/sortie/${s.id}"><span class="etiquette ${c}">${t}</span><b>${s.lieu || 'Sans lieu'}</b><span>${belleDate(s.date)}</span><small>${[s.participants.join(', '), pluriel(nb, 'prise')].filter(Boolean).join(' · ')}</small></a></li>`;
+        const nb = prises.filter((p) => p.sortieId === s.id).length; const tr = touches.filter((x) => x.sortieId === s.id); const reste = attente.filter((x) => x.sortieId === s.id).length; const [c, t] = etat(s);
+        return html`<li><a class="carte sortie" href="#/sortie/${s.id}"><span class="etiquette ${c}">${t}</span><b>${s.lieu || 'Sans lieu'}</b><span>${belleDate(s.date)}</span><small>${[s.participants.join(', '), pluriel(nb, 'prise'), compterTouches(tr)].filter(Boolean).join(' · ')}</small>${reste ? html`<span class="etiquette completer">${reste} à compléter</span>` : ''}</a></li>`;
       })}</ul>
-      ${seules.length ? html`<h2>Prises hors sortie</h2><ul class="liste">${seules.map(lignePrise)}</ul>` : ''}`,
+      ${seules.length ? html`<h2>Prises hors sortie</h2><ul class="liste">${seules.map(lignePrise)}</ul>` : ''}
+      ${touchesSeules.length ? html`<h2>Touches et ratés hors sortie</h2><ul class="liste">${touchesSeules.map(ligneTouche)}</ul>` : ''}`,
+    apres(page, aller, recharger) {
+      page.querySelector('#laisser')?.addEventListener('click', async () => {
+        await ecrire(attente.filter((x) => x.type).map((x) => ['mettre', 'touches', { ...x, aCompleter: false, modifieLe: Date.now() }]));
+        await recharger(); message('C’est noté. Tu pourras toujours les modifier.');
+      });
+    },
   };
 }
 
-function resume(s, liste) {
-  if (!liste.length) return bulle(html`<b>Résumé</b><p>Zéro prise, mais une sortie de plus au compteur ! Les poissons ont eu de la chance aujourd’hui.</p>`);
+function resume(s, liste, touches) {
+  const causes = Object.entries(CAUSES).map(([c, nom]) => [nom.toLowerCase(), touches.filter((t) => t.cause === c).length]).filter(([, n]) => n);
+  const reste = [...liste, ...touches].filter((x) => x.aCompleter).length;
+  const suite = html`${touches.length ? html`<li>${compterTouches(touches)}${causes.length ? ` (${causes.map(([nom, n]) => `${nom} : ${n}`).join(', ')})` : ''}</li>` : ''}${reste ? html`<li>${reste} à compléter</li>` : ''}`;
+  if (!liste.length) return bulle(html`<b>Résumé</b><p>Zéro prise, mais une sortie de plus au compteur ! ${touches.length ? 'Il y avait du monde sous l’eau, tu les auras.' : 'Les poissons ont eu de la chance aujourd’hui.'}</p><ul class="puces">${suite}</ul>`);
   const especes = uniques(liste.map((p) => p.especeId)).filter((x) => x !== 'inconnue').map((x) => especeParId(x).nom);
   const gros = plusGros(liste);
   const noms = uniques([...s.participants, ...liste.map((p) => p.pecheur)]);
@@ -55,11 +71,12 @@ function resume(s, liste) {
     ${gros ? html`<li>Plus gros : ${especeParId(gros.especeId).nom}, ${gros.tailleCm ? `${fr(gros.tailleCm)} cm` : poids(gros.poidsG)}${gros.pecheur ? ` (${gros.pecheur})` : ''}</li>` : ''}
     ${rel || gar ? html`<li>${[rel && pluriel(rel, 'relâché'), gar && pluriel(gar, 'gardé')].filter(Boolean).join(', ')}</li>` : ''}
     ${noms.map((n) => html`<li>${n} : ${pluriel(liste.filter((p) => p.pecheur.toLocaleLowerCase('fr') === n.toLocaleLowerCase('fr')).length, 'prise')}</li>`)}
-    ${noms.length && liste.some((p) => !p.pecheur) ? html`<li>Sans pêcheur noté : ${pluriel(liste.filter((p) => !p.pecheur).length, 'prise')}</li>` : ''}</ul>`);
+    ${noms.length && liste.some((p) => !p.pecheur) ? html`<li>Sans pêcheur noté : ${pluriel(liste.filter((p) => !p.pecheur).length, 'prise')}</li>` : ''}${suite}</ul>`);
 }
 
 export async function detailSortie(id) {
-  const { prises, sorties } = await charger();
+  const { prises, sorties, touches } = await charger();
+  const tr = touches.filter((t) => t.sortieId === id);
   const s = sorties.find((x) => x.id === id);
   if (!s) return null;
   const liste = prises.filter((p) => p.sortieId === id);
@@ -72,9 +89,12 @@ export async function detailSortie(id) {
         ${s.participants.length ? html`<p>${brut(icone('gens'))} ${s.participants.join(', ')}</p>` : ''}
         ${meteo ? html`<p>${brut(icone('meteo'))} ${meteo}</p>` : ''}${s.note ? html`<p class="note">${s.note}</p>` : ''}
         <a class="bouton" href="#/sortie/${id}/modifier">${brut(icone('crayon'))} Modifier</a></div>
-      ${s.terminee ? resume(s, liste) : ''}
+      ${s.terminee ? resume(s, liste, tr) : ''}
+      ${!s.terminee && s.date === jourLocal() ? html`<a class="bouton principal" href="#/gants?sortie=${id}">${brut(icone('gants'))} Mode gants</a>` : ''}
       <h2>${liste.length ? pluriel(liste.length, 'prise') : 'Pas encore de prise'}</h2>
       ${liste.length ? html`<ul class="liste">${liste.map(lignePrise)}</ul>` : ''}
+      ${tr.length ? html`<h2>Touches et ratés</h2><p class="petit">${compterTouches(tr)}</p><ul class="liste">${tr.map(ligneTouche)}</ul>` : ''}
+      ${s.date <= jourLocal() ? html`<a class="bouton" href="#/nouvelle-touche?sortie=${id}">${brut(icone('plus'))} Touche ou raté</a>` : ''}
       ${!s.terminee && s.date === jourLocal() ? html`<a class="bouton" href="#/mord-pas">Ça ne mord pas ?</a>` : ''}
       ${s.date <= jourLocal() || s.participants.length > 1 ? html`<a class="bouton" href="#/duel/${id}">Voir le duel</a>` : ''}
       ${!s.terminee && s.date >= jourLocal() ? html`<a class="bouton" href="#/checklist">Préparer mes affaires</a>` : ''}
@@ -136,9 +156,9 @@ export async function formulaireSortie(id) {
         catch (e) { console.error(e); message('Impossible d’enregistrer. Réessaie.'); } finally { occupe = false; }
       });
       page.querySelector('#supprimer')?.addEventListener('click', async () => {
-        if (!await confirmer('Supprimer cette sortie ?', 'Ses prises resteront dans ton carnet, hors sortie.', 'Oui, supprimer')) return;
-        const liees = donnees.prises.filter((p) => p.sortieId === id);
-        await ecrire([['enlever', 'sorties', id], ...liees.map((p) => ['mettre', 'prises', { ...p, sortieId: null, modifieLe: Date.now() }])]);
+        if (!await confirmer('Supprimer cette sortie ?', 'Ses prises, touches et ratés resteront dans ton carnet, hors sortie.', 'Oui, supprimer')) return;
+        const liees = (m) => donnees[m].filter((p) => p.sortieId === id).map((p) => ['mettre', m, { ...p, sortieId: null, modifieLe: Date.now() }]);
+        await ecrire([['enlever', 'sorties', id], ...liees('prises'), ...liees('touches')]);
         message('Sortie supprimée.'); aller('#/journal');
       });
     },

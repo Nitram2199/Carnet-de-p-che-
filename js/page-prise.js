@@ -3,6 +3,7 @@ import { ESPECES, INCONNUE, especeParId } from './especes.js';
 import { poisson, icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, lire, nouvelId } from './base.js';
+import { apresCompletion } from './page-gants.js';
 import { enFete, pluieDeFete } from './fetes.js';
 import { jeuDeMots, scene, nouveauxTampons } from './jeu.js';
 import { annonceTampons, feterTampons } from './page-jeu.js';
@@ -39,6 +40,9 @@ export async function formulairePrise(id, params) {
     const dernier = prises.length ? prises.reduce((x, y) => (y.creeLe > x.creeLe ? y : x)).pecheur : '';
     b.pecheur = !s || !s.participants.length || s.participants.includes(dernier) ? dernier : s.participants.length === 1 ? s.participants[0] : '';
   }
+  // Prise du mode gants : on commence par choisir le poisson
+  const aFinir = !!existante?.aCompleter;
+  if (aFinir) b.especeId = null;
   const anciennePhoto = existante?.photoId ? await lire('photos', existante.photoId) : null;
   let photo = anciennePhoto ? { ...anciennePhoto } : null; // photo à garder
   let photoEnCours = null; let occupe = false;
@@ -46,9 +50,9 @@ export async function formulairePrise(id, params) {
   const tuiles = (choisie) => html`<ul class="grille serree">${[...ESPECES, INCONNUE].map((e) => html`<li><button type="button" class="tuile trouve ${choisie === e.id ? 'choisie' : ''}" data-espece="${e.id}">${brut(poisson(e.id))}<span>${e.nom}</span></button></li>`)}</ul>`;
 
   return {
-    onglet: null, titre: existante ? 'Modifier la prise' : 'J’ai une prise !', formulaire: true,
-    retour: existante ? `#/prise/${id}` : (demandee ? `#/sortie/${demandee.id}` : '#/poissons'),
-    corps: html`<div id="etape-espece" ${b.especeId ? 'hidden' : ''}>${bulle('Bravo ! C’est quel poisson ? Si tu hésites, choisis « Espèce inconnue ».')}${tuiles(b.especeId)}</div>
+    onglet: null, titre: aFinir ? 'Compléter la prise' : existante ? 'Modifier la prise' : 'J’ai une prise !', formulaire: true,
+    retour: aFinir ? (sorties.some((s) => s.id === existante.sortieId) ? `#/sortie/${existante.sortieId}` : '#/journal') : existante ? `#/prise/${id}` : (demandee ? `#/sortie/${demandee.id}` : '#/poissons'),
+    corps: html`<div id="etape-espece" ${b.especeId ? 'hidden' : ''}>${bulle('Bravo ! C’est quel poisson ? Si tu hésites, choisis « Espèce inconnue ».')}${tuiles(b.especeId)}${aFinir ? html`<button type="button" class="bouton danger" data-supprimer>Supprimer cette prise</button>` : ''}</div>
       <form id="formulaire" novalidate ${b.especeId ? '' : 'hidden'}>
       <button type="button" class="espece-choisie" id="changer"></button><div id="avis" aria-live="polite"></div>
       <label class="champ">Taille (cm)<input name="taille" inputmode="decimal" autocomplete="off" value="${b.taille}" placeholder="Facultatif"></label>
@@ -61,7 +65,7 @@ export async function formulairePrise(id, params) {
       <label class="champ">Note<textarea name="note" rows="2" placeholder="Facultatif">${b.note}</textarea></label>
       <label class="champ">Sortie<select name="sortieId"><option value="">Aucune sortie</option>${sorties.map((s) => html`<option value="${s.id}" ${s.id === b.sortieId ? 'selected' : ''}>${s.lieu || 'Sans lieu'} (${dateCourte(`${s.date}T12:00`)})</option>`)}</select></label>
       <label class="champ">Date et heure<input type="datetime-local" name="date" value="${b.date}"><small>${existante ? '' : 'Laisse vide : je note l’heure tout seul.'}</small></label>
-      ${existante ? html`<button type="button" class="bouton danger" id="supprimer">Supprimer cette prise</button>` : ''}</form>`,
+      ${existante ? html`<button type="button" class="bouton danger" data-supprimer>Supprimer cette prise</button>` : ''}</form>`,
     apres(page, aller) {
       const f = page.querySelector('form');
       const etape = page.querySelector('#etape-espece');
@@ -140,7 +144,7 @@ export async function formulairePrise(id, params) {
           const prise = {
             ...(existante || { id: nouvelId(), creeLe: Date.now() }), especeId: espece, tailleCm: taille || null, poidsG: grammes || null,
             appat: f.appat.value.trim(), pecheur: f.pecheur.value.trim(), devenir: devenir(), note: f.note.value.trim(),
-            sortieId: f.sortieId.value || null, date, photoId: photo?.id || null, modifieLe: Date.now(),
+            sortieId: f.sortieId.value || null, date, photoId: photo?.id || null, modifieLe: Date.now(), aCompleter: false,
           };
           const op = [['mettre', 'prises', prise]];
           if (photo && photo.id !== anciennePhoto?.id) op.push(['mettre', 'photos', photo]);
@@ -150,21 +154,21 @@ export async function formulairePrise(id, params) {
           navigator.storage?.persist?.().catch(() => {});
           const autres = prises.filter((p) => p.id !== prise.id);
           const nouvelle = espece !== 'inconnue' && !decouvertes(autres).has(espece) && existante?.especeId !== espece;
-          const tampons = nouveauxTampons({ prises, sorties }, { prises: [...autres, prise], sorties });
-          if (!existante || nouvelle) await feter(prise, autres, nouvelle, tampons);
+          const tampons = nouveauxTampons({ prises: aFinir ? autres : prises, sorties }, { prises: [...autres, prise], sorties });
+          if (!existante || aFinir || nouvelle) await feter(prise, autres, nouvelle, tampons);
           else if (tampons.length) await feterTampons(tampons);
           else message('Prise modifiée.');
-          aller(existante ? `#/prise/${id}` : prise.sortieId ? `#/sortie/${prise.sortieId}` : `#/prise/${prise.id}`);
+          aller((aFinir && apresCompletion(donnees, prise)) || (existante ? `#/prise/${id}` : prise.sortieId ? `#/sortie/${prise.sortieId}` : `#/prise/${prise.id}`));
         } catch (e) {
           console.error(e);
           await fenetre({ titre: 'La prise n’est pas enregistrée', contenu: html`<p>${e?.name === 'QuotaExceededError' ? 'Le téléphone n’a plus assez de place. Libère de l’espace ou enregistre sans la photo.' : 'Un problème est survenu. Ta saisie est toujours là : réessaie, ou retire la photo.'}</p>` });
         } finally { occupe = false; }
       });
-      page.querySelector('#supprimer')?.addEventListener('click', async () => {
+      page.querySelectorAll('[data-supprimer]').forEach((x) => x.addEventListener('click', async () => {
         if (!await confirmer('Supprimer cette prise ?', 'Elle disparaîtra du carnet avec sa photo.', 'Oui, supprimer')) return;
         await ecrire([['enlever', 'prises', id], ...(existante.photoId ? [['enlever', 'photos', existante.photoId]] : [])]);
         message('Prise supprimée.'); aller(existante.sortieId ? `#/sortie/${existante.sortieId}` : '#/journal');
-      });
+      }));
     },
     annuler: () => { if (!existante) brouillon.jeter(); },
   };

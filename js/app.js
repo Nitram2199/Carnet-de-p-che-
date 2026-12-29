@@ -8,6 +8,7 @@ import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
 import { journal, detailSortie, formulaireSortie } from './page-journal.js';
 import { aide, noeuds, montages, relacher, mordPas, checklist } from './page-aide.js';
 import { pageStats, pageCoins, detailCoin, formulaireCoin, galerie } from './page-bonus.js';
+import { modeGants, formulaireTouche } from './page-gants.js';
 import { pageTampons, pageDuel } from './page-jeu.js';
 import { pageReglages } from './page-reglages.js';
 
@@ -19,6 +20,9 @@ const ROUTES = [
   [/^nouvelle-prise$/, (_, q) => formulairePrise(null, q)],
   [/^prise\/([\w-]+)$/, (i) => detailPrise(i)],
   [/^prise\/([\w-]+)\/modifier$/, (i, q) => formulairePrise(i, q)],
+  [/^gants$/, (_, q) => modeGants(q)],
+  [/^nouvelle-touche$/, (_, q) => formulaireTouche(null, q)],
+  [/^touche\/([\w-]+)$/, (i, q) => formulaireTouche(i, q)],
   [/^journal$/, () => journal()],
   [/^nouvelle-sortie$/, () => formulaireSortie(null)],
   [/^sortie\/([\w-]+)$/, (i) => detailSortie(i)],
@@ -65,10 +69,12 @@ async function afficher() {
   page.innerHTML = html`<h1 tabindex="-1">${vue.titre}</h1>${vue.corps}`;
   page.className = memePage ? '' : 'entree';
   document.title = `${vue.titre} · Carnet de Pêche`;
-  barre.innerHTML = vue.formulaire
+  document.body.classList.toggle('gants', !!vue.plein);
+  barre.innerHTML = vue.plein ? '' : vue.formulaire
     ? html`<div class="actions"><button type="button" class="bouton" id="annuler">Annuler</button><button type="submit" form="formulaire" class="bouton prise" id="valider">Enregistrer</button></div>`
     : html`<div class="actions">${vue.retour ? html`<a class="bouton rond" href="${vue.retour}" aria-label="Retour">${brut(icone('retour'))}</a>` : ''}
-        <a class="bouton prise" href="#/nouvelle-prise${vue.sortie ? `?sortie=${vue.sortie}` : ''}">${brut(icone('hamecon'))} J’ai une prise !</a></div>
+        <a class="bouton prise" href="#/nouvelle-prise${vue.sortie ? `?sortie=${vue.sortie}` : ''}">${brut(icone('hamecon'))} J’ai une prise !</a>
+        ${vue.retour ? '' : html`<a class="bouton rond gants-lien" href="#/gants" aria-label="Mode gants">${brut(icone('gants'))}<small aria-hidden="true">Gants</small></a>`}</div>
       <nav aria-label="Onglets du carnet">${ONGLETS.map(([id, nom]) => html`<a href="#/${id}" class="${id}" ${vue.onglet === id ? 'aria-current="page"' : ''}>${brut(icone(id))}<span>${nom}</span></a>`)}</nav>`;
   barre.querySelector('#annuler')?.addEventListener('click', () => { vue.annuler?.(); aller(vue.retour); });
   vue.apres?.(page, aller, afficher);

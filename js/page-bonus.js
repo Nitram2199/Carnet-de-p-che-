@@ -3,21 +3,33 @@ import { html, brut, bulle, pluriel, dateCourte, belleDate, message, confirmer, 
 import { charger } from './donnees.js';
 import { ESPECES, INCONNUE, especeParId } from './especes.js';
 import { bouchon, icone, poisson } from './dessins.js';
-import { statistiques, meilleur, memeLieu } from './stats.js';
+import { CAUSES } from './page-gants.js';
+import { statistiques, statsTouches, meilleur, memeLieu } from './stats.js';
 import { toutLire, lire, ecrire, nouvelId } from './base.js';
 
 export const raccourcis = () => html`<div class="raccourcis">${[['coins', 'lieu', 'Mes coins'], ['photos', 'photo', 'Photos'], ['stats', 'stats', 'Bilan']].map(([h, i, t]) => html`<a href="#/${h}">${brut(icone(i))}<span>${t}</span></a>`)}</div>`;
 
 /* ---------- Statistiques ---------- */
-const barres = (l, detail) => { const max = l[0]?.nb || 1; return html`<ul class="barres">${l.slice(0, 5).map((x) => html`<li><p><b>${x.nom}</b><span>${pluriel(x.nb, 'prise')}</span></p><i style="width:${(x.nb / max) * 100}%"></i>${detail ? html`<small>${detail(x)}</small>` : ''}</li>`)}</ul>`; };
-const colonnes = (l, court) => { const max = Math.max(1, ...l.map((x) => x.nb)); return html`<ul class="colonnes">${l.map((x) => html`<li><span class="cache-visuel">${x.nom} : ${pluriel(x.nb, 'prise')}</span><b aria-hidden="true">${x.nb || ''}</b><i style="height:${(x.nb / max) * 110}px"></i><small aria-hidden="true">${court(x.nom)}</small></li>`)}</ul>`; };
+const barres = (l, detail, mot = 'prise', mots) => { const max = l[0]?.nb || 1; return html`<ul class="barres">${l.slice(0, 5).map((x) => html`<li><p><b>${x.nom}</b><span>${pluriel(x.nb, mot, mots)}</span></p><i style="width:${(x.nb / max) * 100}%"></i>${detail ? html`<small>${detail(x)}</small>` : ''}</li>`)}</ul>`; };
+const colonnes = (l, court, mot = 'prise', mots) => { const max = Math.max(1, ...l.map((x) => x.nb)); return html`<ul class="colonnes">${l.map((x) => html`<li><span class="cache-visuel">${x.nom} : ${pluriel(x.nb, mot, mots)}</span><b aria-hidden="true">${x.nb || ''}</b><i style="height:${(x.nb / max) * 110}px"></i><small aria-hidden="true">${court(x.nom)}</small></li>`)}</ul>`; };
+
+const heureCourte = (n) => n.replace(' à ', '-').replace('Avant ', '<').replace('Après ', '>').replace(' h', '');
+const bilanTouches = (touches, prises) => {
+  if (!touches.length) return '';
+  const t = statsTouches(touches, CAUSES);
+  return html`<section class="carte" id="bilan-touches"><h2>Touches et ratés</h2>
+    <div class="trois">${[[prises, prises > 1 ? 'prises' : 'prise'], [t.touches, t.touches > 1 ? 'touches' : 'touche'], [t.rates, t.rates > 1 ? 'ratés' : 'raté']].map(([n, m]) => html`<p class="chiffre"><b>${n}</b><small>${m}</small></p>`)}</div>
+    ${t.causes.length ? html`<h3>Causes des ratés</h3>${barres(t.causes, null, 'raté')}` : ''}
+    ${t.appats.length ? html`<h3>Appâts qui les attirent</h3>${barres(t.appats, null, 'fois', 'fois')}` : ''}
+    <h3>À quelles heures</h3>${colonnes(t.heures, heureCourte, 'touche ou raté', 'touches ou ratés')}</section>`;
+};
 
 export async function pageStats(params) {
   const donnees = await charger();
   const presentes = [...ESPECES, INCONNUE].filter((e) => donnees.prises.some((p) => p.especeId === e.id));
   const espece = presentes.some((e) => e.id === params.get('espece')) ? params.get('espece') : '';
   const s = statistiques(donnees, espece);
-  if (!donnees.prises.length) return { onglet: 'journal', titre: 'Mon bilan', retour: '#/journal', corps: bulle('Pas encore de prise à compter. Reviens me voir après ton premier poisson !') };
+  if (!donnees.prises.length) return { onglet: 'journal', titre: 'Mon bilan', retour: '#/journal', corps: html`${bulle('Pas encore de prise à compter. Reviens me voir après ton premier poisson !')}${bilanTouches(donnees.touches, 0)}` };
   const appat = meilleur(s.appats); const h = meilleur(s.heures);
   const phrase = s.total < 5 ? 'Encore peu de prises : prends ces résultats comme un début de piste.'
     : appat && h ? html`Ce qui marche le mieux pour l’instant : <b>${appat}</b>, <b>${h.toLowerCase()}</b>.`
@@ -27,9 +39,9 @@ export async function pageStats(params) {
     corps: html`<label class="champ">Poisson<select id="espece"><option value="">Tous les poissons</option>${presentes.map((e) => html`<option value="${e.id}" ${e.id === espece ? 'selected' : ''}>${e.nom}</option>`)}</select></label>
       <p class="compteur"><strong>${s.total}</strong> ${s.total > 1 ? 'prises' : 'prise'}</p>${bulle(phrase)}
       <section class="carte"><h2>Meilleurs appâts</h2>${s.appats.length ? barres(s.appats) : html`<p>Aucun appât noté.</p>`}${s.appats.length && s.sansAppat ? html`<p class="petit">${pluriel(s.sansAppat, 'prise')} sans appât noté.</p>` : ''}</section>
-      <section class="carte"><h2>Meilleures heures</h2><p class="petit">« 8-10 » veut dire entre 8 h et 10 h.</p>${colonnes(s.heures, (n) => n.replace(' à ', '-').replace('Avant ', '<').replace('Après ', '>').replace(' h', ''))}</section>
+      <section class="carte"><h2>Meilleures heures</h2><p class="petit">« 8-10 » veut dire entre 8 h et 10 h.</p>${colonnes(s.heures, heureCourte)}</section>
       <section class="carte"><h2>Meilleurs lieux</h2>${s.lieux.length ? barres(s.lieux, (x) => `en ${pluriel(x.sorties, 'sortie')}`) : html`<p>Aucune prise rangée dans une sortie avec un lieu.</p>`}${s.lieux.length && s.sansLieu ? html`<p class="petit">${pluriel(s.sansLieu, 'prise')} sans lieu.</p>` : ''}</section>
-      <section class="carte"><h2>Meilleurs mois</h2>${colonnes(s.mois, (n) => n[0].toUpperCase())}</section>`,
+      <section class="carte"><h2>Meilleurs mois</h2>${colonnes(s.mois, (n) => n[0].toUpperCase())}</section>${espece ? '' : bilanTouches(donnees.touches, s.total)}`,
     apres(page, aller) { page.querySelector('#espece').addEventListener('change', (e) => aller(`#/stats${e.target.value ? `?espece=${e.target.value}` : ''}`)); },
   };
 }

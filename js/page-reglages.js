@@ -4,7 +4,7 @@ import { enFete, fetesVisibles, reglerFetes } from './fetes.js';
 import { creerSauvegarde, remettreFichier, lireSauvegarde, fusionner } from './sauvegarde.js';
 
 export async function pageReglages() {
-  const [nbP, nbS, nbF, derniere] = [(await cles('prises')).length, (await cles('sorties')).length, (await cles('photos')).length, await lire('reglages', 'sauvegarde')];
+  const [nbT, nbP, nbS, nbF, derniere] = [(await cles('touches')).length, (await cles('prises')).length, (await cles('sorties')).length, (await cles('photos')).length, await lire('reglages', 'sauvegarde')];
   const aGps = (await toutLire('lieux')).some((c) => c.gps);
   const pret = !!navigator.serviceWorker?.controller;
   const version = pret ? (await caches.keys()).find((c) => c.startsWith('carnet-de-peche-'))?.replace('carnet-de-peche-', '') : null;
@@ -12,7 +12,7 @@ export async function pageReglages() {
     onglet: 'reglages', titre: 'Mes réglages',
     corps: html`${bulle('Ton carnet vit seulement dans ce téléphone. Fais une sauvegarde de temps en temps, surtout après une belle sortie !')}
       <section class="carte"><h2>Sauvegarder</h2>
-        <p>${pluriel(nbP, 'prise')}, ${pluriel(nbS, 'sortie')}, ${pluriel(nbF, 'photo')}.<br>Dernière sauvegarde : <b>${derniere ? dateCourte(derniere.quand) : 'jamais'}</b></p>
+        <p>${pluriel(nbP, 'prise')}, ${pluriel(nbS, 'sortie')}, ${pluriel(nbF, 'photo')}${nbT ? `, ${pluriel(nbT, 'touche ou raté', 'touches et ratés')}` : ''}.<br>Dernière sauvegarde : <b>${derniere ? dateCourte(derniere.quand) : 'jamais'}</b></p>
         ${aGps ? html`<label class="case"><input type="checkbox" id="avec-gps"><span>Inclure les positions GPS de mes coins<small>À cocher pour toi seul, pas pour un fichier à partager.</small></span></label>` : ''}
         <button class="bouton principal" id="exporter">Créer une sauvegarde</button></section>
       <section class="carte"><h2>Restaurer</h2>
@@ -49,7 +49,7 @@ export async function pageReglages() {
           const rep = await fenetre({ titre: 'Restaurer cette sauvegarde ?', contenu: html`<p>Elle contient ${pluriel(d.prises.length, 'prise')} et ${pluriel(d.sorties.length, 'sortie')}. Rien ne sera effacé de ton carnet.</p>`, boutons: [['ok', 'Restaurer', 'principal'], ['non', 'Annuler', '']] });
           if (rep === 'ok') {
             const r = await fusionner(d);
-            await fenetre({ titre: 'C’est restauré !', contenu: html`<p>${pluriel(r.prises, 'prise')}, ${pluriel(r.sorties, 'sortie')} et ${pluriel(r.photos, 'photo')} ${r.prises + r.sorties + r.photos > 1 ? 'ajoutées ou mises à jour' : 'ajoutée ou mise à jour'}.</p>${r.ignorees ? html`<p>${pluriel(r.ignorees, 'élément illisible ignoré', 'éléments illisibles ignorés')}.</p>` : ''}` });
+            await fenetre({ titre: 'C’est restauré !', contenu: html`<p>${pluriel(r.prises, 'prise')}, ${pluriel(r.sorties, 'sortie')} et ${pluriel(r.photos, 'photo')} ${r.prises + r.sorties + r.photos > 1 ? 'ajoutées ou mises à jour' : 'ajoutée ou mise à jour'}.</p>${r.touches ? html`<p>Et aussi ${pluriel(r.touches, 'touche ou raté', 'touches et ratés')}.</p>` : ''}${r.ignorees ? html`<p>${pluriel(r.ignorees, 'élément illisible ignoré', 'éléments illisibles ignorés')}.</p>` : ''}` });
           }
         } catch (err) { if (err.name !== 'Error') console.error(err); await fenetre({ titre: 'Restauration impossible', contenu: html`<p>${err.name === 'QuotaExceededError' ? 'Le téléphone n’a plus assez de place.' : err.name === 'Error' ? err.message : 'Un problème est survenu.'} Ton carnet n’a pas changé.</p>` }); }
         recharger();
