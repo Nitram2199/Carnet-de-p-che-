@@ -27,7 +27,7 @@ export async function pageStats(params) {
     corps: html`<label class="champ">Poisson<select id="espece"><option value="">Tous les poissons</option>${presentes.map((e) => html`<option value="${e.id}" ${e.id === espece ? 'selected' : ''}>${e.nom}</option>`)}</select></label>
       <p class="compteur"><strong>${s.total}</strong> ${s.total > 1 ? 'prises' : 'prise'}</p>${bulle(phrase)}
       <section class="carte"><h2>Meilleurs appâts</h2>${s.appats.length ? barres(s.appats) : html`<p>Aucun appât noté.</p>`}${s.appats.length && s.sansAppat ? html`<p class="petit">${pluriel(s.sansAppat, 'prise')} sans appât noté.</p>` : ''}</section>
-      <section class="carte"><h2>Meilleures heures</h2><p class="petit">Heure de la prise, de 8 h à 18 h et au-delà.</p>${colonnes(s.heures, (n) => n.replace(' à ', '-').replace('Avant ', '<').replace('Après ', '>').replace(' h', ''))}</section>
+      <section class="carte"><h2>Meilleures heures</h2><p class="petit">« 8-10 » veut dire entre 8 h et 10 h.</p>${colonnes(s.heures, (n) => n.replace(' à ', '-').replace('Avant ', '<').replace('Après ', '>').replace(' h', ''))}</section>
       <section class="carte"><h2>Meilleurs lieux</h2>${s.lieux.length ? barres(s.lieux, (x) => `en ${pluriel(x.sorties, 'sortie')}`) : html`<p>Aucune prise rangée dans une sortie avec un lieu.</p>`}${s.lieux.length && s.sansLieu ? html`<p class="petit">${pluriel(s.sansLieu, 'prise')} sans lieu.</p>` : ''}</section>
       <section class="carte"><h2>Meilleurs mois</h2>${colonnes(s.mois, (n) => n[0].toUpperCase())}</section>`,
     apres(page, aller) { page.querySelector('#espece').addEventListener('change', (e) => aller(`#/stats${e.target.value ? `?espece=${e.target.value}` : ''}`)); },

@@ -1,7 +1,7 @@
 // Rend l'application disponible sans réseau.
 // À CHAQUE MISE À JOUR : changer VERSION (et ajouter les nouveaux fichiers à la liste).
 // Ce fichier ne touche jamais au carnet : les prises et photos sont dans IndexedDB, pas ici.
-const VERSION = '4.0.0';
+const VERSION = '4.0.1';
 const PREFIXE = 'carnet-de-peche-';
 const CACHE = PREFIXE + VERSION;
 const FICHIERS = [
