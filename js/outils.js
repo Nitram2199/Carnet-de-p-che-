@@ -70,6 +70,7 @@ export async function compresser(fichier) {
 
 let urls = [];
 export const urlPhoto = (p) => { const u = URL.createObjectURL(new Blob([p.octets], { type: p.type })); urls.push(u); return u; };
+export const oublierUrl = (u) => { URL.revokeObjectURL(u); urls = urls.filter((x) => x !== u); };
 // Libère la mémoire des photos qui ne sont plus à l'écran
 export const libererPhotos = (page) => {
   const visibles = new Set([...page.querySelectorAll('img')].map((i) => i.src));

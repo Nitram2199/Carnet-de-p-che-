@@ -4,6 +4,7 @@ import { poisson, icone } from './dessins.js';
 import { charger, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, nouvelId } from './base.js';
 import { nouveauxTampons } from './jeu.js';
+import { raccourcis, lireCoins } from './page-bonus.js';
 import { bandeTampons, feterTampons } from './page-jeu.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
@@ -33,6 +34,7 @@ export async function journal() {
     onglet: 'journal', titre: 'Mon journal', memoire: true,
     corps: html`${bulle(mot)}
       <a class="bouton principal" href="#/nouvelle-sortie">${brut(icone('plus'))} Nouvelle sortie</a>
+      ${raccourcis()}
       ${bandeTampons({ prises, sorties })}
       ${inconnues.length ? html`<section class="carte"><h2>À identifier</h2><ul class="liste">${inconnues.map(lignePrise)}</ul></section>` : ''}
       <ul class="liste sorties">${sorties.map((s) => {
@@ -93,12 +95,12 @@ export async function formulaireSortie(id) {
   const s = id ? donnees.sorties.find((x) => x.id === id) : { lieu: '', date: jourLocal(), participants: [], meteo: { ciel: [], temperature: '', texte: '' }, note: '', terminee: false };
   if (!s) return null;
   const noms = uniques([...s.participants, ...pecheursConnus(donnees)]);
-  const lieux = uniques(donnees.sorties.map((x) => x.lieu));
+  const lieux = uniques([...(await lireCoins()).map((c) => c.nom), ...donnees.sorties.map((x) => x.lieu)]).slice(0, 8);
   const participant = (n, coche) => html`<label><input type="checkbox" name="participants" value="${n}" ${coche ? 'checked' : ''}><span>${n}</span></label>`;
   return {
     onglet: 'journal', titre: id ? 'Modifier la sortie' : 'Nouvelle sortie', retour: id ? `#/sortie/${id}` : '#/journal', formulaire: true,
     corps: html`<form id="formulaire" novalidate>
-      <label class="champ">Lieu<input name="lieu" list="lieux" autocomplete="off" value="${s.lieu}" placeholder="Nom du lac, de l’étang…"></label><datalist id="lieux">${lieux.map((l) => html`<option value="${l}">`)}</datalist>
+      <div class="champ"><label for="lieu">Lieu</label>${lieux.length ? html`<div class="puces-choix" id="lieux">${lieux.map((l) => html`<button type="button">${l}</button>`)}</div>` : ''}<input id="lieu" name="lieu" autocomplete="off" value="${s.lieu}" placeholder="Nom du lac, de l’étang…"></div>
       <label class="champ">Date<input type="date" name="date" value="${s.date}" required></label>
       <fieldset class="champ"><legend>Participants</legend><div class="choix large" id="noms">${noms.map((n) => participant(n, s.participants.includes(n)))}</div>
         <div class="duo-champ"><input id="nouveau" autocomplete="off" aria-label="Ajouter un pêcheur" placeholder="Ajouter un prénom"><button type="button" class="bouton" id="ajouter">Ajouter</button></div></fieldset>
@@ -115,6 +117,9 @@ export async function formulaireSortie(id) {
         if (deja) deja.checked = true; else page.querySelector('#noms').insertAdjacentHTML('beforeend', participant(n, true));
         nouveau.value = '';
       };
+      const marquer = () => page.querySelectorAll('#lieux button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === f.lieu.value));
+      page.querySelector('#lieux')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { f.lieu.value = b.textContent; marquer(); } });
+      f.lieu.addEventListener('input', marquer); marquer();
       page.querySelector('#ajouter').addEventListener('click', ajouter);
       nouveau.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } });
       let occupe = false;

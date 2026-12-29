@@ -5,6 +5,7 @@ import { encyclopedie, fiche, modifierRegles } from './page-poissons.js';
 import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
 import { journal, detailSortie, formulaireSortie } from './page-journal.js';
 import { aide, noeuds, montages, relacher, mordPas, checklist } from './page-aide.js';
+import { pageStats, pageCoins, detailCoin, formulaireCoin, galerie } from './page-bonus.js';
 import { pageTampons, pageDuel } from './page-jeu.js';
 import { pageReglages } from './page-reglages.js';
 
@@ -26,6 +27,12 @@ const ROUTES = [
   [/^relacher$/, () => relacher()],
   [/^mord-pas$/, (_, q) => mordPas(q)],
   [/^checklist$/, () => checklist()],
+  [/^stats$/, (_, q) => pageStats(q)],
+  [/^coins$/, () => pageCoins()],
+  [/^nouveau-coin$/, (_, q) => formulaireCoin(null, q)],
+  [/^coin\/([\w-]+)$/, (i) => detailCoin(i)],
+  [/^coin\/([\w-]+)\/modifier$/, (i, q) => formulaireCoin(i, q)],
+  [/^photos$/, () => galerie()],
   [/^tampons$/, () => pageTampons()],
   [/^duel\/([\w-]+)$/, (i) => pageDuel(i)],
   [/^reglages$/, () => pageReglages()],

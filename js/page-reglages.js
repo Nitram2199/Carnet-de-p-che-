@@ -1,9 +1,10 @@
 import { html, bulle, pluriel, dateCourte, message, fenetre } from './outils.js';
-import { cles, lire, ecrire } from './base.js';
+import { cles, lire, toutLire, ecrire } from './base.js';
 import { creerSauvegarde, remettreFichier, lireSauvegarde, fusionner } from './sauvegarde.js';
 
 export async function pageReglages() {
   const [nbP, nbS, nbF, derniere] = [(await cles('prises')).length, (await cles('sorties')).length, (await cles('photos')).length, await lire('reglages', 'sauvegarde')];
+  const aGps = (await toutLire('lieux')).some((c) => c.gps);
   const pret = !!navigator.serviceWorker?.controller;
   const version = pret ? (await caches.keys()).find((c) => c.startsWith('carnet-de-peche-'))?.replace('carnet-de-peche-', '') : null;
   return {
@@ -11,6 +12,7 @@ export async function pageReglages() {
     corps: html`${bulle('Ton carnet vit seulement dans ce téléphone. Fais une sauvegarde de temps en temps, surtout après une belle sortie !')}
       <section class="carte"><h2>Sauvegarder</h2>
         <p>${pluriel(nbP, 'prise')}, ${pluriel(nbS, 'sortie')}, ${pluriel(nbF, 'photo')}.<br>Dernière sauvegarde : <b>${derniere ? dateCourte(derniere.quand) : 'jamais'}</b></p>
+        ${aGps ? html`<label class="case"><input type="checkbox" id="avec-gps"><span>Inclure les positions GPS de mes coins<small>À cocher pour toi seul, pas pour un fichier à partager.</small></span></label>` : ''}
         <button class="bouton principal" id="exporter">Créer une sauvegarde</button></section>
       <section class="carte"><h2>Restaurer</h2>
         <p>Choisis un fichier de sauvegarde. Il s’ajoute à ton carnet : rien n’est effacé.</p>
@@ -23,7 +25,7 @@ export async function pageReglages() {
       page.querySelector('#exporter').addEventListener('click', async (e) => {
         const b = e.currentTarget; b.disabled = true; b.textContent = 'Je prépare…';
         try {
-          const fichier = await creerSauvegarde();
+          const fichier = await creerSauvegarde(!!page.querySelector('#avec-gps')?.checked);
           const rep = await fenetre({ titre: 'Sauvegarde prête', contenu: html`<p>Range ce fichier en lieu sûr : Fichiers, Drive ou un message à toi-même.</p><p class="petit">${fichier.name}</p>`, boutons: [['ok', 'Enregistrer le fichier', 'principal'], ['non', 'Annuler', '']] });
           if (rep === 'ok' && await remettreFichier(fichier)) {
             await ecrire([['mettre', 'reglages', { id: 'sauvegarde', quand: Date.now() }]]);
