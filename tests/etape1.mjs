@@ -26,7 +26,7 @@ await bouton(p, 'Enregistrer').click(); await p.waitForURL(/#\/sortie\/[\w-]+$/)
 await p.goto(URL0 + '#/poissons'); await p.getByText('J’ai une prise !').click(); await p.waitForSelector('[data-espece=gardon]'); await photo(p, '03-choix-espece');
 await p.locator('[data-espece=gardon]').click(); await photo(p, '04-formulaire');
 await bouton(p, 'Enregistrer').click(); await p.getByText('Nouvelle espèce : Gardon').waitFor(); await p.waitForTimeout(1700); await photo(p, '05-fete'); await bouton(p, 'Super').click();
-await p.waitForURL(new RegExp(idSortie)); assert.equal(await p.locator('.ligne').count(), 1); ok('prise rapide en 3 touches, rangée dans la sortie du jour');
+await p.waitForURL(new RegExp(idSortie)); await p.locator('.ligne').first().waitFor(); assert.equal(await p.locator('.ligne').count(), 1); ok('prise rapide en 3 touches, rangée dans la sortie du jour');
 
 // Prise complète avec photo
 const image = tel + '-photo.png';

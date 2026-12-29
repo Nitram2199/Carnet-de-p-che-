@@ -3,6 +3,8 @@ import { ESPECES, INCONNUE, especeParId } from './especes.js';
 import { poisson, icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, lire, nouvelId } from './base.js';
+import { jeuDeMots, scene, nouveauxTampons } from './jeu.js';
+import { annonceTampons, feterTampons } from './page-jeu.js';
 
 // Brouillon : si le téléphone ferme l'application pendant la photo, la saisie n'est pas perdue
 const CLE = 'carnet-de-peche-brouillon';
@@ -147,7 +149,9 @@ export async function formulairePrise(id, params) {
           navigator.storage?.persist?.().catch(() => {});
           const autres = prises.filter((p) => p.id !== prise.id);
           const nouvelle = espece !== 'inconnue' && !decouvertes(autres).has(espece) && existante?.especeId !== espece;
-          if (!existante || nouvelle) await feter(prise, autres, nouvelle);
+          const tampons = nouveauxTampons({ prises, sorties }, { prises: [...autres, prise], sorties });
+          if (!existante || nouvelle) await feter(prise, autres, nouvelle, tampons);
+          else if (tampons.length) await feterTampons(tampons);
           else message('Prise modifiée.');
           aller(existante ? `#/prise/${id}` : prise.sortieId ? `#/sortie/${prise.sortieId}` : `#/prise/${prise.id}`);
         } catch (e) {
@@ -165,16 +169,19 @@ export async function formulairePrise(id, params) {
   };
 }
 
-function feter(prise, autres, nouvelle) {
+function feter(prise, autres, nouvelle, tampons) {
   const e = especeParId(prise.especeId);
   const avant = plusGros(autres.filter((p) => p.especeId === e.id));
   const record = e !== INCONNUE && avant?.tailleCm && prise.tailleCm > avant.tailleCm;
   const phrase = e === INCONNUE ? 'Mystère au bout de la ligne ! Tu pourras changer l’espèce plus tard, depuis la prise.'
     : nouvelle ? 'Il prend ses couleurs dans ton carnet.'
       : record ? `Ton plus grand était à ${fr(avant.tailleCm)} cm. Record battu !` : 'C’est noté dans ton carnet.';
+  const { allure, taille, couleurs } = scene(e.id);
+  const bulles = Array.from({ length: 14 }, (_, i) => html`<i style="--x:${(i * 37) % 100}%;--d:${(i % 5) * 0.12}s;--t:${10 + ((i * 7) % 5) * 4}px;background:${couleurs[i % 3]}"></i>`);
+  const mot = jeuDeMots(e.id, autres.filter((p) => p.especeId === e.id).length);
   return fenetre({
     titre: nouvelle ? `Nouvelle espèce : ${e.nom} !` : record ? `Record : ${e.nom} !` : e === INCONNUE ? 'Prise enregistrée !' : `${e.nom}, bien joué !`,
-    classe: 'fete', contenu: html`<div class="saut ${nouvelle ? 'decouverte' : ''}">${brut(poisson(e.id))}</div><p>${phrase}</p>`,
+    classe: 'fete', contenu: html`<div class="scene ${allure} ${nouvelle ? 'decouverte' : ''}" style="--taille:${taille}"><div class="bulles" aria-hidden="true">${bulles}</div><div class="acteur">${brut(poisson(e.id))}</div></div><p class="mot">${mot}</p><p>${phrase}</p>${annonceTampons(tampons)}`,
     boutons: [['ok', 'Super !', 'principal']],
   });
 }

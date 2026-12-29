@@ -5,6 +5,7 @@ import { encyclopedie, fiche, modifierRegles } from './page-poissons.js';
 import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
 import { journal, detailSortie, formulaireSortie } from './page-journal.js';
 import { aide, noeuds, montages, relacher, mordPas, checklist } from './page-aide.js';
+import { pageTampons, pageDuel } from './page-jeu.js';
 import { pageReglages } from './page-reglages.js';
 
 const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['aide', 'Aide'], ['reglages', 'Réglages']];
@@ -25,6 +26,8 @@ const ROUTES = [
   [/^relacher$/, () => relacher()],
   [/^mord-pas$/, (_, q) => mordPas(q)],
   [/^checklist$/, () => checklist()],
+  [/^tampons$/, () => pageTampons()],
+  [/^duel\/([\w-]+)$/, (i) => pageDuel(i)],
   [/^reglages$/, () => pageReglages()],
 ];
 const page = document.getElementById('page');
@@ -68,7 +71,7 @@ async function afficher() {
   }
 }
 addEventListener('scroll', () => { if (actuelle) actuelle.defilement = scrollY; }, { passive: true });
-addEventListener('hashchange', afficher);
+addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); afficher(); });
 
 async function demarrer() {
   document.getElementById('logo').innerHTML = bouchon();

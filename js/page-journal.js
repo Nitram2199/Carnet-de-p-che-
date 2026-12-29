@@ -3,6 +3,8 @@ import { especeParId } from './especes.js';
 import { poisson, icone } from './dessins.js';
 import { charger, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, nouvelId } from './base.js';
+import { nouveauxTampons } from './jeu.js';
+import { bandeTampons, feterTampons } from './page-jeu.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
 
@@ -31,6 +33,7 @@ export async function journal() {
     onglet: 'journal', titre: 'Mon journal', memoire: true,
     corps: html`${bulle(mot)}
       <a class="bouton principal" href="#/nouvelle-sortie">${brut(icone('plus'))} Nouvelle sortie</a>
+      ${bandeTampons({ prises, sorties })}
       ${inconnues.length ? html`<section class="carte"><h2>À identifier</h2><ul class="liste">${inconnues.map(lignePrise)}</ul></section>` : ''}
       <ul class="liste sorties">${sorties.map((s) => {
         const nb = prises.filter((p) => p.sortieId === s.id).length; const [c, t] = etat(s);
@@ -71,12 +74,15 @@ export async function detailSortie(id) {
       <h2>${liste.length ? pluriel(liste.length, 'prise') : 'Pas encore de prise'}</h2>
       ${liste.length ? html`<ul class="liste">${liste.map(lignePrise)}</ul>` : ''}
       ${!s.terminee && s.date === jourLocal() ? html`<a class="bouton" href="#/mord-pas">Ça ne mord pas ?</a>` : ''}
+      ${s.date <= jourLocal() || s.participants.length > 1 ? html`<a class="bouton" href="#/duel/${id}">Voir le duel</a>` : ''}
       ${!s.terminee && s.date >= jourLocal() ? html`<a class="bouton" href="#/checklist">Préparer mes affaires</a>` : ''}
       <div class="pile">${s.terminee ? html`<button class="bouton" id="reprendre">Rouvrir la sortie</button>`
         : s.date <= jourLocal() ? html`<button class="bouton principal" id="terminer">Terminer la sortie</button>`
           : html`<p class="petit">Tu pourras terminer la sortie et voir son résumé le jour venu.</p>`}</div>`,
     apres(page, aller, recharger) {
-      page.querySelector('#terminer')?.addEventListener('click', async () => { await bascule(true); await recharger(); scrollTo(0, 0); message('Sortie terminée. Voici ton résumé !'); });
+      page.querySelector('#terminer')?.addEventListener('click', async () => { await bascule(true); await recharger(); scrollTo(0, 0);
+        const gagnes = nouveauxTampons({ prises, sorties }, { prises, sorties: sorties.map((x) => (x.id === id ? { ...x, terminee: true } : x)) });
+        if (gagnes.length) await feterTampons(gagnes); else message('Sortie terminée. Voici ton résumé !'); });
       page.querySelector('#reprendre')?.addEventListener('click', async () => { await bascule(false); recharger(); });
     },
   };
