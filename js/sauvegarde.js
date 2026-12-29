@@ -13,7 +13,8 @@ const depuisBase64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)).buf
 
 export async function creerSauvegarde() {
   const [prises, sorties, especes] = await Promise.all(['prises', 'sorties', 'especes'].map(toutLire));
-  const debut = JSON.stringify({ application: 'carnet-de-peche', format: FORMAT, creeLe: new Date().toISOString(), prises, sorties, especes });
+  const checklist = await lire('reglages', 'checklist');
+  const debut = JSON.stringify({ application: 'carnet-de-peche', format: FORMAT, creeLe: new Date().toISOString(), prises, sorties, especes, ...(checklist && { checklist }) });
   // Les photos sont ajoutées une par une pour ne pas remplir la mémoire du téléphone
   const morceaux = [debut.slice(0, -1), ',"photos":['];
   let premiere = true;
@@ -84,6 +85,15 @@ export async function fusionner(d) {
       operations.push(['mettre', 'photos', { id: p.id, type: /^image\/(jpeg|png|webp)$/.test(p.type) ? p.type : 'image/jpeg', octets: depuisBase64(p.donnees) }]);
       bilan.photos++;
     } catch { bilan.ignorees++; }
+  }
+  // Checklist : on ajoute seulement les lignes qui manquent
+  if (Array.isArray(d.checklist?.lignes)) {
+    const ici = await lire('reglages', 'checklist');
+    const venues = d.checklist.lignes.filter((l) => refId(l?.id) && texte(l.texte).trim()).map((l) => ({ id: l.id, texte: texte(l.texte, 120), coche: !!l.coche }));
+    const lignes = ici ? [...ici.lignes] : [];
+    const connus = new Set(lignes.flatMap((l) => [l.id, l.texte.toLocaleLowerCase('fr')]));
+    for (const l of venues) if (!connus.has(l.id) && !connus.has(l.texte.toLocaleLowerCase('fr'))) { lignes.push(l); connus.add(l.id); }
+    if (lignes.length > (ici?.lignes.length || 0)) operations.push(['mettre', 'reglages', { id: 'checklist', lignes }]);
   }
   await ecrire(operations);
   return bilan;

@@ -1,38 +1,10 @@
-// Vérifie l'étape 1 sur un écran de téléphone. Deux parties indépendantes, à lancer en même temps :
+// Vérifie l'étape 1. Deux parties indépendantes, à lancer en même temps :
 // node tests/etape1.mjs carnet [dossier-captures] & node tests/etape1.mjs import [dossier-captures]
-import { createRequire } from 'module';
-import { createServer } from 'http';
 import { readFile, readdir, mkdtemp, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import assert from 'assert/strict';
-let chromium; try { ({ chromium } = createRequire('/')('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
-const racine = new URL('..', import.meta.url).pathname;
-const partie = process.argv[2]; const captures = process.argv[3];
+import { partie, racine, site, serveur, ecouter, port, URL0, erreurs, ouvrir, photo, bouton, ok } from './commun.mjs';
 assert.ok(['carnet', 'import'].includes(partie), 'préciser : carnet ou import');
-const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
-let versionSW = null; // simule une mise à jour
-const serveur = createServer(async (q, r) => {
-  let f = new URL(q.url, 'http://x').pathname.replace('/carnet/', '') || 'index.html';
-  try { let d = await readFile(racine + f); if (f === 'sw.js' && versionSW) d = String(d).replace(/VERSION = '[^']+'/, `VERSION = '${versionSW}'`); r.writeHead(200, { 'content-type': types[f.split('.').pop()] || 'text/plain' }); r.end(d); } catch { r.writeHead(404); r.end(); }
-});
-const ecouter = (p) => new Promise((ok) => serveur.listen(p, ok));
-await ecouter(0); const port = serveur.address().port; const URL0 = `http://localhost:${port}/carnet/`;
-const erreurs = [];
-const ouvrir = async (dossier, largeur = 390, hauteur = 844) => {
-  const c = await chromium.launchPersistentContext(dossier, { viewport: { width: largeur, height: hauteur }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: 'Europe/Paris', acceptDownloads: true });
-  await c.clock.setFixedTime(new Date('2026-12-30T10:15:00+01:00'));
-  const p = c.pages()[0]; p.setDefaultTimeout(6000);
-  p.on('pageerror', (e) => erreurs.push(e.message)); p.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()));
-  await p.goto(URL0); await p.waitForSelector('h1'); return [c, p];
-};
-const photo = async (p, n, full = false) => {
-  await p.waitForTimeout(450);
-  const debord = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(debord <= 0, `débordement ${n} : ${debord}`);
-  if (captures) await p.screenshot({ path: `${captures}/${n}.png`, fullPage: full });
-};
-const bouton = (p, t) => p.getByRole('button', { name: t });
-const ok = (t) => console.log('✓', t);
-
 if (partie === 'carnet') {
 // Tous les fichiers sont prévus hors ligne
 const sw = await readFile(racine + 'sw.js', 'utf8');
@@ -95,7 +67,7 @@ await p.getByText('J’ai une prise !').click(); await p.locator('[data-espece=t
 await c.close(); await ecouter(port); erreurs.splice(0, erreurs.length, ...erreurs.filter((e) => !/ERR_CONNECTION_REFUSED|Hors ligne|Failed to load|fetching the script/.test(e)));
 
 // Mise à jour : les données restent
-versionSW = '9.9.9'; [c, p] = await ouvrir(tel); await p.locator('#mise-a-jour button').click(); await p.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0].endsWith('9.9.9'); }); await p.waitForSelector('.compteur'); await p.getByText('4 / 16').waitFor(); ok('mise à jour sans perte'); await c.close();
+site.versionSW = '9.9.9'; [c, p] = await ouvrir(tel); await p.locator('#mise-a-jour button').click(); await p.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0].endsWith('9.9.9'); }); await p.waitForSelector('.compteur'); await p.getByText('4 / 16').waitFor(); ok('mise à jour sans perte'); await c.close();
 
 } else {
 // Sauvegarde fabriquée -> premier téléphone -> export -> second téléphone (petit écran)

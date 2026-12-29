@@ -4,9 +4,10 @@ import { icone, bouchon } from './dessins.js';
 import { encyclopedie, fiche, modifierRegles } from './page-poissons.js';
 import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
 import { journal, detailSortie, formulaireSortie } from './page-journal.js';
+import { aide, noeuds, montages, relacher, mordPas, checklist } from './page-aide.js';
 import { pageReglages } from './page-reglages.js';
 
-const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['reglages', 'Réglages']];
+const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['aide', 'Aide'], ['reglages', 'Réglages']];
 const ROUTES = [
   [/^poissons$/, () => encyclopedie()],
   [/^poisson\/([\w-]+)$/, (i) => fiche(i)],
@@ -18,6 +19,12 @@ const ROUTES = [
   [/^nouvelle-sortie$/, () => formulaireSortie(null)],
   [/^sortie\/([\w-]+)$/, (i) => detailSortie(i)],
   [/^sortie\/([\w-]+)\/modifier$/, (i) => formulaireSortie(i)],
+  [/^aide$/, () => aide()],
+  [/^noeuds$/, () => noeuds()],
+  [/^montages$/, () => montages()],
+  [/^relacher$/, () => relacher()],
+  [/^mord-pas$/, (_, q) => mordPas(q)],
+  [/^checklist$/, () => checklist()],
   [/^reglages$/, () => pageReglages()],
 ];
 const page = document.getElementById('page');
@@ -42,7 +49,7 @@ async function afficher() {
   }
   if (moi !== tour) return;
   if (!vue) { location.replace('#/poissons'); return; }
-  const memePage = actuelle?.route === route;
+  const memePage = actuelle?.route === route && actuelle.requete === requete;
   page.innerHTML = html`<h1 tabindex="-1">${vue.titre}</h1>${vue.corps}`;
   page.className = memePage ? '' : 'entree';
   document.title = `${vue.titre} · Carnet de Pêche`;
@@ -54,7 +61,7 @@ async function afficher() {
   barre.querySelector('#annuler')?.addEventListener('click', () => { vue.annuler?.(); aller(vue.retour); });
   vue.apres?.(page, aller, afficher);
   libererPhotos(page);
-  actuelle = { route, memoire: vue.memoire, defilement: 0 };
+  actuelle = { route, requete, memoire: vue.memoire, defilement: 0 };
   if (!memePage) {
     scrollTo(0, vue.memoire ? positions.get(route) || 0 : 0);
     page.querySelector('h1').focus({ preventScroll: true });

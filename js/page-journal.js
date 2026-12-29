@@ -70,6 +70,8 @@ export async function detailSortie(id) {
       ${s.terminee ? resume(s, liste) : ''}
       <h2>${liste.length ? pluriel(liste.length, 'prise') : 'Pas encore de prise'}</h2>
       ${liste.length ? html`<ul class="liste">${liste.map(lignePrise)}</ul>` : ''}
+      ${!s.terminee && s.date === jourLocal() ? html`<a class="bouton" href="#/mord-pas">Ça ne mord pas ?</a>` : ''}
+      ${!s.terminee && s.date >= jourLocal() ? html`<a class="bouton" href="#/checklist">Préparer mes affaires</a>` : ''}
       <div class="pile">${s.terminee ? html`<button class="bouton" id="reprendre">Rouvrir la sortie</button>`
         : s.date <= jourLocal() ? html`<button class="bouton principal" id="terminer">Terminer la sortie</button>`
           : html`<p class="petit">Tu pourras terminer la sortie et voir son résumé le jour venu.</p>`}</div>`,
