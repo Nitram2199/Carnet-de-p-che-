@@ -1,5 +1,6 @@
 import { html, bulle, pluriel, dateCourte, message, fenetre } from './outils.js';
 import { cles, lire, toutLire, ecrire } from './base.js';
+import { enFete, fetesVisibles, reglerFetes } from './fetes.js';
 import { creerSauvegarde, remettreFichier, lireSauvegarde, fusionner } from './sauvegarde.js';
 
 export async function pageReglages() {
@@ -17,11 +18,18 @@ export async function pageReglages() {
       <section class="carte"><h2>Restaurer</h2>
         <p>Choisis un fichier de sauvegarde. Il s’ajoute à ton carnet : rien n’est effacé.</p>
         <label class="bouton">Choisir un fichier<input type="file" id="importer" accept=".json,application/json"></label></section>
+      <section class="carte"><h2>Décor de fêtes</h2>
+        <label class="case"><input type="checkbox" id="fetes" ${fetesVisibles() ? 'checked' : ''}><span>Afficher le décor de fin d’année<small>Du 1er décembre au 6 janvier, tous les ans.${enFete() ? '' : ' Il n’est pas affiché en ce moment.'}</small></span></label></section>
       <section class="carte"><h2>État de l’application</h2>
         <p>${pret ? 'Prête à fonctionner sans réseau.' : 'Pas encore prête hors ligne. Reste connecté, ferme puis rouvre l’application.'}</p>
         ${version ? html`<p class="petit">Version ${version}</p>` : ''}</section>
       <p class="petit">Dessins originaux. Polices Fredoka et Nunito, sous licence libre SIL OFL. Les règles de pêche sont données à titre indicatif : vérifie toujours sur place.</p>`,
     apres(page, aller, recharger) {
+      page.querySelector('#fetes').addEventListener('change', async (e) => {
+        const visible = e.target.checked; reglerFetes(visible);
+        try { await ecrire([['mettre', 'reglages', { id: 'fetes', visible }]]); } catch (err) { console.error(err); message('Ce choix n’a pas pu être enregistré.'); }
+        document.dispatchEvent(new Event('decor'));
+      });
       page.querySelector('#exporter').addEventListener('click', async (e) => {
         const b = e.currentTarget; b.disabled = true; b.textContent = 'Je prépare…';
         try {

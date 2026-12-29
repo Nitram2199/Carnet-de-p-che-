@@ -4,6 +4,6 @@ Journal de pêche pour téléphone, utilisable sans réseau. Aucun compte, aucun
 
 - **Mettre à jour** : modifier les fichiers, puis changer `VERSION` dans `sw.js` (ajouter tout nouveau fichier à `FICHIERS`). L'application propose alors la mise à jour.
 - **Ne jamais** renommer la base ni supprimer un magasin dans `js/base.js`, et garder la même adresse de site : le carnet est lié à cette adresse.
-- **Tester** (Node et Playwright) : `node tests/etape1.mjs carnet & node tests/etape1.mjs import & node tests/etape2.mjs aide & node tests/etape2.mjs maj & node tests/etape3.mjs jeu & node tests/etape3.mjs maj & node tests/etape4.mjs bonus & node tests/etape4.mjs maj & wait`
+- **Tester** (Node et Playwright) : `node tests/etape1.mjs carnet & node tests/etape1.mjs import & node tests/etape2.mjs aide & node tests/etape2.mjs maj & node tests/etape3.mjs jeu & node tests/etape3.mjs maj & node tests/etape4.mjs bonus & node tests/etape4.mjs maj & node tests/fetes.mjs decor & node tests/fetes.mjs maj & wait`
 
 Dessins originaux. Polices Fredoka et Nunito : licence SIL OFL (voir `polices/`).

@@ -1,6 +1,8 @@
 // Démarrage et navigation entre les pages.
 import { html, brut, libererPhotos, fenetre } from './outils.js';
 import { icone, bouchon } from './dessins.js';
+import { lire } from './base.js';
+import { enFete, reglerFetes, neige, guirlande, branche, paysage } from './fetes.js';
 import { encyclopedie, fiche, modifierRegles } from './page-poissons.js';
 import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
 import { journal, detailSortie, formulaireSortie } from './page-journal.js';
@@ -80,8 +82,23 @@ async function afficher() {
 addEventListener('scroll', () => { if (actuelle) actuelle.defilement = scrollY; }, { passive: true });
 addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); afficher(); });
 
-async function demarrer() {
+// Pose ou retire le décor de fin d'année
+let decor = null;
+function decorer() {
+  const f = enFete(); if (f === decor) return false;
+  decor = f;
+  document.body.classList.toggle('noel', f);
+  for (const [id, dessin] of Object.entries({ neige, guirlande, branche, paysage })) document.getElementById(id).innerHTML = f ? dessin() : '';
   document.getElementById('logo').innerHTML = bouchon();
+  return true;
+}
+document.addEventListener('decor', () => { if (decorer()) afficher(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) decorer(); });
+
+async function demarrer() {
+  const choix = await lire('reglages', 'fetes').catch(() => null);
+  if (choix) reglerFetes(choix.visible);
+  decorer();
   const enCours = brouillon.lire();
   await afficher();
   if (enCours && !location.hash.startsWith('#/nouvelle-prise')) {

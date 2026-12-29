@@ -1,8 +1,9 @@
 // Tampons encreurs et couronne. Dessins originaux.
-const ENCRES = { premiere: '#12697a', relache: '#2f7d4f', bredouille: '#7a5a22', hiver: '#2c6fa8', especes: '#a8352a', dix: '#7b3f8c', record: '#a65f00' };
+const ENCRES = { premiere: '#12697a', relache: '#2f7d4f', bredouille: '#7a5a22', hiver: '#2c6fa8', especes: '#a8352a', dix: '#7b3f8c', record: '#a65f00', fete: '#1f6e46' };
 const mini = (x, y, k, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M-20 0Q-8 -14 10 0L22 -10V10L10 0Q-8 14 -20 0Z"/><circle cx="-10" cy="-2" r="2.4" fill="#fff9e6" stroke="none"/></g>`;
 const chiffre = (t, y = 62) => `<text x="60" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="42" stroke="none">${t}</text>`;
 const MOTIFS = {
+  fete: '<path d="M60 28L72 46H67L79 62H73L86 80H34L47 62H41L53 46H48Z" stroke-linejoin="round"/><path d="M60 82V91" fill="none"/><g fill="#fff9e6" stroke="none"><circle cx="60" cy="46" r="3.4"/><circle cx="53" cy="60" r="3.4"/><circle cx="67" cy="62" r="3.4"/><circle cx="49" cy="74" r="3.4"/><circle cx="63" cy="75" r="3.4"/></g>',
   premiere: mini(56, 66, 1.25) + '<path d="M36 62Q24 48 34 28" fill="none"/><path d="M80 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke="none"/>',
   relache: mini(60, 44, 1.1, -8) + '<path d="M26 68q8.5-8 17 0t17 0 17 0 17 0M34 82q8.5-8 17 0t17 0 17 0" fill="none"/>',
   bredouille: '<path d="M46 28H68V60Q84 62 90 74V84H46Z" stroke-linejoin="round"/><path d="M46 40H68" stroke="#fff9e6"/><path d="M32 40v8M27 52v8M80 32v8" fill="none"/>',

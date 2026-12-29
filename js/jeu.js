@@ -3,6 +3,7 @@
 import { ESPECES } from './especes.js';
 import { plusGros } from './donnees.js';
 import { uniques, jourLocal } from './outils.js';
+import { jourDeFete } from './fetes.js';
 
 const MOTS = {
   brochet: ['Il a du mordant, ce brochet !', 'Attention, celui-là a les dents longues !', 'Un brochet, et aucune brochette en vue !'],
@@ -42,6 +43,7 @@ export const TAMPONS = [
   { id: 'especes', nom: 'Cinq espèces', aide: 'Découvre 5 poissons différents.' },
   { id: 'dix', nom: 'Dix prises', aide: 'Note 10 prises dans ton carnet.' },
   { id: 'record', nom: 'Nouveau record', aide: 'Bats la taille d’un poisson déjà mesuré.' },
+  { id: 'fete', nom: 'Pêche de fête', aide: 'Pars pêcher entre le 1er décembre et le 6 janvier.' },
 ];
 
 // Renvoie { idTampon: 'AAAA-MM-JJ' } pour les tampons gagnés
@@ -67,6 +69,7 @@ export function tamponsGagnes({ prises, sorties }) {
   const avecPrise = new Set(prises.map((p) => p.sortieId));
   for (const s of sorties) {
     if (s.terminee && !avecPrise.has(s.id)) gagner('bredouille', s.date);
+    if ((s.terminee || avecPrise.has(s.id)) && jourDeFete(s.date)) gagner('fete', s.date);
     if ((s.terminee || avecPrise.has(s.id)) && ['12', '01', '02'].includes(s.date.slice(5, 7))) gagner('hiver', s.date);
   }
   return g;

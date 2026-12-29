@@ -1,4 +1,5 @@
 // Tous les dessins de l'application (originaux, en SVG). Les poissons regardent vers la gauche.
+import { enFete, tenueBouchon, bonnetPoisson } from './fetes.js';
 
 let compteur = 0;
 const n = (x) => Math.round(x * 10) / 10;
@@ -172,7 +173,7 @@ const DESSINS = {
   }),
 };
 
-export function poisson(id, { gris = false, titre = '' } = {}) {
+export function poisson(id, { gris = false, titre = '', bonnet = false } = {}) {
   const d = (DESSINS[id] || DESSINS.inconnue)();
   const clip = `c${++compteur}`;
   const nag = (f) => {
@@ -189,7 +190,7 @@ ${d.devant.map(nag).join('')}
 ${d.coulBouche ? `<path d="${d.bouche}" fill="none" stroke="${d.trait}" stroke-width="${d.epaisBouche + 4}" stroke-linecap="round"/>` : ''}<path d="${d.bouche}" fill="none" stroke="${d.coulBouche || d.trait}" stroke-width="${d.epaisBouche || 3}" stroke-linecap="round"/>
 <ellipse cx="${d.joue[0]}" cy="${d.joue[1]}" rx="4.6" ry="3" fill="#ff9d8a" opacity=".6"/>
 <circle cx="${ox}" cy="${oy}" r="${r}" fill="${iris}" stroke="${d.trait}" stroke-width="2.4"/><circle cx="${ox - 0.6}" cy="${oy}" r="${n(r * 0.6)}" fill="#2b221d"/><circle cx="${n(ox - r * 0.32)}" cy="${n(oy - r * 0.3)}" r="${n(r * 0.24)}" fill="#fff"/>
-${d.apres || ''}</svg>`;
+${d.apres || ''}${bonnet ? bonnetPoisson(id) : ''}</svg>`;
 }
 
 // Bouchon, le petit flotteur qui accompagne le pêcheur
@@ -200,7 +201,7 @@ export const bouchon = () => `<svg class="bouchon" viewBox="0 0 90 112" aria-hid
 <path d="M45 20C68 20 78 40 76 58Q45 68 14 58C12 40 22 20 45 20Z" fill="#ee6f5a"/><path d="M27 32Q31 27 37 26" stroke="#ffc0b2" stroke-width="5" stroke-linecap="round" fill="none"/>
 <path d="M45 20C68 20 78 40 76 60C74 84 60 98 45 98S16 84 14 60C12 40 22 20 45 20Z" fill="none" stroke="#6b4a2f" stroke-width="3.6"/>
 <circle cx="33" cy="52" r="5.4" fill="#3b2a20"/><circle cx="57" cy="52" r="5.4" fill="#3b2a20"/><circle cx="31.4" cy="50" r="1.8" fill="#fff"/><circle cx="55.4" cy="50" r="1.8" fill="#fff"/>
-<path d="M38 70Q45 78 52 70" stroke="#3b2a20" stroke-width="3.6" stroke-linecap="round" fill="none"/><ellipse cx="25" cy="66" rx="5" ry="3.4" fill="#ffb3a3"/><ellipse cx="65" cy="66" rx="5" ry="3.4" fill="#ffb3a3"/></g></svg>`;
+<path d="M38 70Q45 78 52 70" stroke="#3b2a20" stroke-width="3.6" stroke-linecap="round" fill="none"/><ellipse cx="25" cy="66" rx="5" ry="3.4" fill="#ffb3a3"/><ellipse cx="65" cy="66" rx="5" ry="3.4" fill="#ffb3a3"/>${enFete() ? tenueBouchon() : ''}</g></svg>`;
 
 const ICONES = {
   poissons: '<path d="M3 12q5-6 10-6 4 0 5 6-1 6-5 6-5 0-10-6zM17 12l5-4v8z"/><circle cx="8" cy="11" r="1.2" fill="currentColor" stroke="none"/>',

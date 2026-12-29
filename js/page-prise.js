@@ -3,6 +3,7 @@ import { ESPECES, INCONNUE, especeParId } from './especes.js';
 import { poisson, icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, lire, nouvelId } from './base.js';
+import { enFete, pluieDeFete } from './fetes.js';
 import { jeuDeMots, scene, nouveauxTampons } from './jeu.js';
 import { annonceTampons, feterTampons } from './page-jeu.js';
 
@@ -176,12 +177,13 @@ function feter(prise, autres, nouvelle, tampons) {
   const phrase = e === INCONNUE ? 'Mystère au bout de la ligne ! Tu pourras changer l’espèce plus tard, depuis la prise.'
     : nouvelle ? 'Il prend ses couleurs dans ton carnet.'
       : record ? `Ton plus grand était à ${fr(avant.tailleCm)} cm. Record battu !` : 'C’est noté dans ton carnet.';
+  const noel = enFete();
   const { allure, taille, couleurs } = scene(e.id);
   const bulles = Array.from({ length: 14 }, (_, i) => html`<i style="--x:${(i * 37) % 100}%;--d:${(i % 5) * 0.12}s;--t:${10 + ((i * 7) % 5) * 4}px;background:${couleurs[i % 3]}"></i>`);
   const mot = jeuDeMots(e.id, autres.filter((p) => p.especeId === e.id).length);
   return fenetre({
     titre: nouvelle ? `Nouvelle espèce : ${e.nom} !` : record ? `Record : ${e.nom} !` : e === INCONNUE ? 'Prise enregistrée !' : `${e.nom}, bien joué !`,
-    classe: 'fete', contenu: html`<div class="scene ${allure} ${nouvelle ? 'decouverte' : ''}" style="--taille:${taille}"><div class="bulles" aria-hidden="true">${bulles}</div><div class="acteur">${brut(poisson(e.id))}</div></div><p class="mot">${mot}</p><p>${phrase}</p>${annonceTampons(tampons)}`,
+    classe: 'fete', contenu: html`<div class="scene ${noel ? 'festive' : ''} ${allure} ${nouvelle ? 'decouverte' : ''}" style="--taille:${taille}"><div class="bulles" aria-hidden="true">${noel ? brut(pluieDeFete()) : bulles}</div><div class="acteur">${brut(poisson(e.id, { bonnet: noel }))}</div></div><p class="mot">${mot}</p><p>${phrase}</p>${annonceTampons(tampons)}`,
     boutons: [['ok', 'Super !', 'principal']],
   });
 }

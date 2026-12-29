@@ -114,7 +114,21 @@ input:focus, textarea:focus, select:focus { border-color: var(--lagon); outline:
 @keyframes entree { from { opacity: 0; transform: translateY(10px); } } @keyframes pop { from { opacity: 0; scale: .9; } 70% { scale: 1.03; } }
 @keyframes flotte { 50% { transform: translateY(5px) rotate(4deg); } } @keyframes nage { 50% { transform: translate(-6px, 4px) rotate(-1.5deg); } }
 @keyframes couleurs { from, 35% { filter: brightness(0) opacity(.3); } }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+/* Décor de fin d'année : toujours derrière les pages, jamais sur le texte */
+#neige, #guirlande, #paysage, #branche { display: none; }
+.noel #neige { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#neige i { position: absolute; left: var(--x); top: -30px; width: var(--t); height: var(--t); animation: neige var(--duree) var(--d) linear infinite; } #neige i:empty { background: #fff; border-radius: 50%; scale: .6; } #neige svg { width: 100%; display: block; }
+@keyframes neige { to { transform: translate(24px, calc(100vh + 40px)); } }
+.noel header, .noel #paysage { position: relative; }
+.noel #guirlande { display: flex; position: relative; height: 32px; margin: 0 -10px; overflow: hidden; } #guirlande svg { flex: none; }
+.ampoule .eclat { animation: clignote 2.4s steps(1) infinite; } .ampoule.a1 .eclat { animation-delay: 1.2s; } @keyframes clignote { 50% { opacity: 0; } }
+.noel #branche { display: block; margin-left: auto; height: 38px; } #branche svg { height: 44px; display: block; }
+.noel .bouchon { overflow: visible; } .noel header { padding-top: 12px; }
+.noel #paysage { display: block; margin: 14px 0 0; } #paysage svg { width: 100%; display: block; border-radius: 0 0 26px 26px; }
+.noel { padding-bottom: calc(160px + var(--bas)); }
+.scene.festive { background: linear-gradient(#8cc6d6, #5fa9bd); } .festive .poisson { overflow: visible; }
+.festive .bulles i { bottom: auto; top: -30px; border-radius: 0; animation: tombe 2.4s var(--d) ease-in both; } .festive .bulles svg { width: 100%; display: block; } @keyframes tombe { 10% { opacity: 1; } 80% { opacity: 1; } to { transform: translateY(205px) rotate(100deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } #neige i { display: none; } }
 @media (max-width: 340px) { .grille.serree { grid-template-columns: 1fr 1fr; } }
 
 /* Aide */
@@ -146,7 +160,7 @@ nav a { min-width: 0; } nav a span { white-space: nowrap; } @media (max-width: 4
 @keyframes monte { 15% { opacity: .85; } to { transform: translateY(-190px); opacity: 0; } }
 /* Tampons */
 .tampon { width: 100%; display: block; } .tampon.gagne { rotate: -7deg; }
-.bande-tampons { display: block; margin: 18px 0; padding: 12px 16px; border-radius: 24px; background: #ffefc0; box-shadow: 0 3px 0 var(--bord); text-decoration: none; } .bande-tampons > span:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.2rem; } .rang { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+.bande-tampons { display: block; margin: 18px 0; padding: 12px 16px; border-radius: 24px; background: #ffefc0; box-shadow: 0 3px 0 var(--bord); text-decoration: none; } .bande-tampons > span:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.2rem; } .rang { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
 .tampons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .tampons li { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; padding: 14px 8px; border-radius: 24px; background: #f8f0d8; } .tampons li.gagne { background: #fff; box-shadow: 0 3px 0 var(--bord); } .tampons .tampon { width: 104px; } .tampons b { line-height: 1.2; } .tampons small { line-height: 1.3; }
 .gains { margin-top: 14px; padding: 12px 4px; border-radius: 24px; background: #fff; } .gain { display: inline-grid; justify-items: center; width: 92px; font: 600 1rem/1.2 var(--titre); vertical-align: top; } .gain .tampon { width: 78px; animation: tchac .5s .5s cubic-bezier(.3, 1.6, .6, 1) backwards; }
 @keyframes tchac { from { opacity: 0; scale: 2.4; } 60% { opacity: 1; scale: .92; } }

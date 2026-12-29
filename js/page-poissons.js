@@ -1,3 +1,4 @@
+import { salut } from './fetes.js';
 import { html, brut, bulle, fr, poids, pluriel, dateCourte, nombre, message, uniques, confirmer } from './outils.js';
 import { ESPECES } from './especes.js';
 import { poisson, icone } from './dessins.js';
@@ -17,7 +18,7 @@ export async function encyclopedie() {
     corps: html`
       <div class="compteur"><strong>${vus.size} / ${total}</strong> ${vus.size > 1 ? 'découverts' : 'découvert'}
         <div class="jauge" aria-hidden="true"><i style="width:${(vus.size / total) * 100}%"></i></div></div>
-      ${bulle(mot)}
+      ${bulle(html`${salut()}${mot}`)}
       <ul class="grille">${ESPECES.map((e) => html`<li><a class="tuile ${vus.has(e.id) ? 'trouve' : ''}" href="#/poisson/${e.id}">
         ${brut(poisson(e.id, { gris: !vus.has(e.id) }))}<span>${e.nom}</span><span class="cache-visuel">${vus.has(e.id) ? 'découvert' : 'pas encore découvert'}</span></a></li>`)}</ul>`,
   };
