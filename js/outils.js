@@ -11,7 +11,7 @@ const deux = (x) => String(x).padStart(2, '0');
 export const jourLocal = (d = new Date()) => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
 export const heureLocale = (d = new Date()) => `${deux(d.getHours())}:${deux(d.getMinutes())}`;
 export const dateDuJour = (j) => new Date(`${j}T12:00`);
-export const belleDate = (j) => { const d = dateDuJour(j); return isNaN(d) ? 'Sans date' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+export const belleDate = (j) => { const d = dateDuJour(j); return isNaN(d) ? 'Sans date' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(' 1 ', ' 1er '); };
 export const dateCourte = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 export const heure = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 

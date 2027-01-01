@@ -5,6 +5,7 @@ import { ESPECES } from './especes.js';
 import { icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros } from './donnees.js';
 import { ecrire, lire } from './base.js';
+import { rappels, brancherRappels, statutFiche } from './page-calendrier.js';
 import { lignePrise } from './page-journal.js';
 
 export async function encyclopedie() {
@@ -20,10 +21,12 @@ export async function encyclopedie() {
       <div class="compteur"><strong>${vus.size} / ${total}</strong> ${vus.size > 1 ? 'découverts' : 'découvert'}
         <div class="jauge seize" aria-hidden="true"><i style="width:${(vus.size / total) * 100}%"></i></div></div>
       <p class="marge">${salut()}${mot}</p>
+      ${await rappels()}
       <a class="vers-musee" href="#/musee"><span><b>Mon musée</b><small>${vus.size ? 'Tes poissons nagent ici' : 'L’aquarium est encore vide'}</small></span></a>
       <ul class="grille">${ESPECES.map((e, i) => html`<li><a class="tuile ${vus.has(e.id) ? 'trouve' : ''}" href="#/poisson/${e.id}">
         <span class="numero" aria-hidden="true">Pl. ${romain(i)}</span><span class="cadre-planche">${brut(planche(e.id, { encre: !vus.has(e.id) }))}${vus.has(e.id) ? brut('<span class="encre">Observé</span>') : ''}</span><span>${e.nom}</span><em lang="la">${e.latin}</em>${vus.has(e.id) ? '' : brut('<span class="cache-visuel">pas encore découvert</span>')}</a></li>`)}</ul>
       <p class="pied"><a href="#/credits">Crédits des planches</a></p>`,
+    apres: brancherRappels,
   };
 }
 
@@ -65,6 +68,7 @@ export async function fiche(id) {
         ${e.leurres.length ? html`<h3>Leurres</h3><p class="pastilles bleu">${e.leurres.map((a) => html`<span>${a}</span>`)}</p>` : ''}
         ${e.appats.includes('Vif') || e.appats.includes('Petit vif') ? html`<p class="petit">Le vif (petit poisson vivant) est interdit à certains endroits : demande avant.</p>` : ''}</section>
       <section class="carte regle"><h2>Taille et règles</h2>
+        ${await statutFiche(id)}
         <p class="tampon-verif">À vérifier selon le lieu</p>
         <p class="taille-min">Taille minimale : <b>${r.tailleMin ? `${fr(r.tailleMin)} cm` : 'non renseignée'}</b></p>
         ${r.tailleNote ? html`<p>${r.tailleNote}</p>` : ''}

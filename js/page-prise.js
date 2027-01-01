@@ -1,3 +1,4 @@
+import { avisPrise, lireChoix } from './page-calendrier.js';
 import { html, brut, bulle, fr, poids, nombre, message, uniques, confirmer, fenetre, compresser, urlPhoto, jourLocal, heureLocale, belleDate, heure, dateCourte } from './outils.js';
 import { ESPECES, INCONNUE, especeParId } from './especes.js';
 import { poisson, icone } from './dessins.js';
@@ -44,6 +45,7 @@ export async function formulairePrise(id, params) {
   // Prise du mode gants : on commence par choisir le poisson
   const aFinir = !!existante?.aCompleter;
   if (aFinir) b.especeId = null;
+  const { cat } = await lireChoix(); // catégorie choisie dans le calendrier
   const anciennePhoto = existante?.photoId ? await lire('photos', existante.photoId) : null;
   let photo = anciennePhoto ? { ...anciennePhoto } : null; // photo à garder
   let photoEnCours = null; let occupe = false;
@@ -89,12 +91,12 @@ export async function formulairePrise(id, params) {
       };
       const avis = () => {
         const e = especeParId(espece);
-        const r = espece === 'inconnue' ? null : regles(e, perso);
+        const quand = f.date.value ? f.date.value.slice(0, 10) : jourLocal(); const r = espece === 'inconnue' ? null : regles(e, perso, Number(quand.slice(0, 4)));
         const t = nombre(f.taille.value);
         const l = [];
         if (r && r.desequilibre !== 'non') l.push(r.desequilibre === 'oui' ? 'Cette espèce peut déséquilibrer le milieu : ne la relâche pas.' : 'Cette espèce est à ne pas relâcher dans certains bassins : demande la règle du lieu.');
-        if (r?.tailleMin && t && t < r.tailleMin) l.push(`Sous la taille minimale notée (${fr(r.tailleMin)} cm) : à relâcher, sauf règle différente du lieu.`);
-        page.querySelector('#avis').innerHTML = l.length ? html`<div class="alerte oui">${brut(icone('alerte'))}<div>${l.map((x) => html`<p>${x}</p>`)}</div></div>` : '';
+        const { graves, legers } = r ? avisPrise(espece, quand, cat, t, r) : { graves: [], legers: [] }; l.push(...graves);
+        page.querySelector('#avis').innerHTML = l.length ? html`<div class="alerte oui">${brut(icone('alerte'))}<div>${l.map((x) => html`<p>${x}</p>`)}</div></div>` : ''; page.querySelector('#avis').insertAdjacentHTML('beforeend', html`${legers.map((x) => html`<p class="avis-leger">${brut(icone('etat-verifier'))}<span>${x}</span></p>`)}`);
       };
       const choisir = (v) => {
         espece = v;

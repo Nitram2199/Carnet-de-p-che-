@@ -10,7 +10,8 @@ import { lireBoite } from './page-coin.js';
 import { statistiques, memeLieu } from './stats.js';
 import { demanderCarte, lireCarte, classer, DISTANCES, NOM_TYPE } from './ou-aller.js';
 import { FICHES, POSTES, SAISONS, saisonDe, MOTS, RISQUE_BROCHET } from './postes.js';
-import { FEDERATION, VIGICRUES, dans71, distance, fermee, brochetFerme } from './guide71.js';
+import { FEDERATION, VIGICRUES, dans71, distance } from './guide71.js';
+import { avisEspece, leurres, anneeDe } from './calendrier.js';
 import { schemaPostes } from './dessins-postes.js';
 
 /* ---------- Dernières recherches, gardées dans ce téléphone et jamais mises dans une sauvegarde ---------- */
@@ -45,9 +46,10 @@ function carteLieu(l, n, espece) {
     ${l.coin || m.coins.length ? html`<a class="bouton" href="#/coin/${(l.coin || m.coins[0]).id}">Voir mon coin</a>` : html`<button type="button" class="bouton" data-ajouter="${l.id}">${brut(icone('plus'))} Ajouter à mes coins</button>`}</div></li>`;
 }
 const ferme = (espece, f, date) => {
-  const autres = ['perche', 'gardon', 'carpe', 'breme', 'brochet', 'sandre'].filter((x) => x !== espece && !fermee(x, date)).slice(0, 3);
-  return html`<div class="alerte oui" id="fermee">${brut(icone('attention'))}<div><strong>${especeParId(espece).nom} : ${f.partiel ? 'fermé en partie' : 'pêche probablement fermée'}</strong><p>${f.texte}</p><p class="petit">Calculé avec les règles du guide 2026 de Saône-et-Loire. À vérifier : ${lien(FEDERATION.dates, 'dates officielles')}.</p>
-    ${f.partiel ? '' : html`<p><b>Choisis plutôt :</b></p><div class="puces-choix">${autres.map((x) => html`<button type="button" data-espece="${x}">${especeParId(x).nom}</button>`)}</div>`}</div></div>`;
+  const autres = ['perche', 'gardon', 'carpe', 'breme', 'brochet', 'sandre'].filter((x) => x !== espece && !avisEspece(x, date)).slice(0, 3);
+  if (['verifier', 'absent'].includes(f.genre)) return html`<p class="avis-leger" id="a-verifier">${brut(icone('etat-verifier'))}<span><b>${f.texte}</b> ${lien(FEDERATION.dates, 'Dates officielles')}</span></p>`;
+  return html`<div class="alerte oui" id="fermee">${brut(icone('attention'))}<div><strong>${especeParId(espece).nom} : ${f.genre === 'partiel' ? 'fermé en partie' : 'pêche probablement fermée'}</strong><p>${f.texte}</p><p class="petit">Dates ${anneeDe(date)} de Saône-et-Loire, à confirmer : ${lien(FEDERATION.dates, 'dates officielles')}.</p>
+    ${f.genre === 'partiel' || !autres.length ? '' : html`<p><b>Choisis plutôt :</b></p><div class="puces-choix">${autres.map((x) => html`<button type="button" data-espece="${x}">${especeParId(x).nom}</button>`)}</div>`}</div></div>`;
 };
 
 /* ---------- Page ---------- */
@@ -69,7 +71,7 @@ export async function pageOuAller(params) {
       const choix = () => ({ espece: f.espece.value, km: Number(f.km.value) || 10, date: f.date.value || aujourdhui, depart: lieu?.lieu() || null });
       async function montrer(c, { lieux, le, avis }) {
         const moi = tour; const [d, coins] = await Promise.all([charger(), lireCoins()]); if (moi !== tour || !zone.isConnected) return;
-        dernier = [c, { lieux, le, avis }]; const ici = !c.depart || dans71(c.depart); const fe = fermee(c.espece, c.date, ici);
+        dernier = [c, { lieux, le, avis }]; const ici = !c.depart || dans71(c.depart); const fe = ici ? avisEspece(c.espece, c.date) : null;
         montres = classer(lieux, { espece: c.espece, depart: c.depart, kmMax: c.km, date: c.date, donnees: { ...d, coins } });
         const nom = especeParId(c.espece).nom;
         zone.innerHTML = html`${fe ? ferme(c.espece, fe, c.date) : ''}${avis ? html`<p class="attention">${brut(icone('attention'))}<span>${avis}</span></p>` : ''}
@@ -129,13 +131,13 @@ export async function pagePostes(id, params) {
   const s = ['0', '1', '2', '3'].includes(params.get('saison')) ? Number(params.get('saison')) : saisonDe(jour);
   const [boite, d] = await Promise.all([lireBoite(), charger()]);
   const postes = s === 0 ? f.hiver : f.postes; const [geste, conseils] = f.tech[s];
-  const enCours = s === saisonDe(jour); const limite = enCours && brochetFerme(jour); const permis = limite ? conseils.filter((a) => !RISQUE_BROCHET.test(a)) : conseils;
+  const enCours = s === saisonDe(jour); const limite = enCours && leurres(jour).code === 'limite'; const permis = limite ? conseils.filter((a) => !RISQUE_BROCHET.test(a)) : conseils;
   const aMoi = boite.filter((x) => ['moi', 'emprunte'].includes(x.etat)); const trouve = aMoi.filter((x) => permis.some((a) => MOTS[a]?.test(x.nom.toLocaleLowerCase('fr'))));
-  const appats = statistiques(d, id).appats.slice(0, 2); const fe = enCours ? fermee(id, jour) : null;
+  const appats = statistiques(d, id).appats.slice(0, 2); const fe = enCours ? avisEspece(id, jour) : null;
   const adresse = (n) => `#/postes/${id}?date=${jour}&saison=${n}`;
   return {
     onglet: 'poissons', titre: `Postes : ${e.nom}`, retour: `#/ou-aller?espece=${id}`,
-    corps: html`${fe ? html`<p class="attention">${brut(icone('attention'))}<span><b>${fe.partiel ? 'Fermé en partie.' : 'Probablement fermé en ce moment.'}</b> ${fe.texte} À vérifier.</span></p>` : ''}
+    corps: html`${!fe ? '' : ['ferme', 'partiel'].includes(fe.genre) ? html`<p class="attention">${brut(icone('attention'))}<span><b>${fe.genre === 'partiel' ? 'Fermé en partie.' : 'Probablement fermé en ce moment.'}</b> ${fe.texte} À vérifier.</span></p>` : html`<p class="avis-leger">${brut(icone('etat-verifier'))}<span>${fe.texte}</span></p>`}
       <nav class="saisons" aria-label="Saison">${SAISONS.map((n, i) => html`<a href="${adresse(i)}" ${i === s ? 'aria-current="true"' : ''}>${n}</a>`)}</nav>
       <figure class="cadre-schema">${brut(schemaPostes(postes))}</figure>
       <ol class="postes">${postes.map((p) => html`<li><b>${POSTES[p][0]}</b><p>${POSTES[p][1]}</p></li>`)}</ol>

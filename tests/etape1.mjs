@@ -8,7 +8,7 @@ assert.ok(['carnet', 'import'].includes(partie), 'préciser : carnet ou import')
 if (partie === 'carnet') {
 // Tous les fichiers sont prévus hors ligne
 const sw = await readFile(racine + 'sw.js', 'utf8');
-for (const d of ['js', 'polices', 'icones']) for (const f of await readdir(racine + d)) if (!f.endsWith('.txt')) assert.ok(sw.includes(`'${d}/${f}'`), `absent du service worker : ${f}`);
+for (const d of ['js', 'js/dates', 'polices', 'icones']) for (const f of await readdir(racine + d)) if (!f.endsWith('.txt') && f !== 'dates') assert.ok(sw.includes(`'${d}/${f}'`), `absent du service worker : ${f}`);
 ok('liste hors ligne complète');
 
 const tel = await mkdtemp(tmpdir() + '/tel-');

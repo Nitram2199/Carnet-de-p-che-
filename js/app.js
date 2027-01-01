@@ -15,6 +15,7 @@ import { pageReglages } from './page-reglages.js';
 import { pageMeteo, afficherAlerte } from './page-meteo.js';
 import { synchroniser } from './meteo.js';
 import { partagerPrise, partagerSortie } from './page-partage.js';
+import { pageCalendrier } from './page-calendrier.js';
 import { pageOuAller, pagePostes } from './page-ou-aller.js';
 
 const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['aide', 'Aide'], ['reglages', 'Réglages']];
@@ -58,6 +59,7 @@ const ROUTES = [
   [/^postes\/([\w-]+)$/, (i, q) => pagePostes(i, q)],
   [/^partager\/prise\/([\w-]+)$/, (i) => partagerPrise(i)],
   [/^partager\/sortie\/([\w-]+)$/, (i) => partagerSortie(i)],
+  [/^calendrier$/, () => pageCalendrier()],
   [/^reglages$/, () => pageReglages()],
 ];
 const page = document.getElementById('page');

@@ -5,7 +5,7 @@ import { tmpdir } from 'os';
 import assert from 'assert/strict';
 import { partie, serveur, URL0, erreurs, ouvrir, photo, bouton, ok } from './commun.mjs';
 import { requete, lireCarte, classer } from '../js/ou-aller.js';
-import { fermeture, fermee, distance } from '../js/guide71.js';
+import { distance } from '../js/guide71.js';
 import { FICHES, POSTES, SAISONS, MOTS } from '../js/postes.js';
 import { ESPECES } from '../js/especes.js';
 assert.ok(['carte', 'reseau'].includes(partie), 'préciser : carte ou reseau');
@@ -22,9 +22,6 @@ const COIN = ['mettre', 'lieux', { id: 'coin', nom: 'Ponton secret', note: '', g
 const chercher = async (p, espece) => { await p.selectOption('[name=espece]', espece); await p.locator('#chercher .prise').click(); };
 
 if (partie === 'carte') {
-  // Dates : exactement celles du guide officiel 2026
-  assert.deepEqual(['brochet', 'sandre', 'black-bass'].map((e) => fermeture(e, 2026)), [['2026-01-25', '2026-04-25'], ['2026-03-08', '2026-05-16'], ['2026-04-18', '2026-06-20']]);
-  assert.deepEqual(fermeture('brochet', 2027), ['2027-01-31', '2027-04-24']); assert.equal(fermee('brochet', '2027-01-31'), null); assert.ok(fermee('brochet', '2027-02-01')); assert.equal(fermee('brochet', '2027-04-24'), null); assert.ok(fermee('sandre', '2026-05-01').partiel); assert.ok(fermee('truite', '2026-12-30') && !fermee('truite', '2026-04-01')); assert.equal(fermee('perche', '2027-03-01'), null); ok('dates de fermeture conformes au guide 2026');
   for (const e of ESPECES) { const f = FICHES[e.id]; assert.ok(f, e.id); assert.equal(f.tech.length, 4); for (const x of [...f.postes, ...f.hiver]) assert.ok(POSTES[x], x); } ok('une fiche de postes complète pour les 16 espèces');
   // Ce qui part : un point arrondi et une distance, rien d'autre
   const q = requete({ lat: 46.784567, lon: 4.851234, nom: 'Secret' }, 10); assert.ok(q.includes('(around:10000,46.78,4.85)') && !/Secret|46\.7845|prise|brochet/.test(q));
