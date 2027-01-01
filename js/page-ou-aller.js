@@ -33,7 +33,7 @@ const auPluriel = (n) => (n === 'poisson-chat' ? 'poissons-chats' : /[sx]$/.test
 function carteLieu(l, n, espece) {
   const situe = Number.isFinite(l.lat); const e = FICHES[espece]; const m = l.moi;
   const nomEspece = especeParId(espece).nom.toLocaleLowerCase('fr');
-  return html`<li class="carte endroit" data-id="${l.id}"><div class="endroit-tete"><b class="numero-lieu" aria-hidden="true">${n}</b><div><h3>${l.nom}</h3><small>${[l.km !== null && `Environ ${Math.max(1, Math.round(l.km))} km`, l.pres && `près de ${l.pres}`, NOM_TYPE[l.type]].filter(Boolean).join(' · ')}</small></div></div>
+  return html`<li class="carte endroit" data-id="${l.id}"><div class="endroit-tete"><b class="numero-lieu" aria-hidden="true">${n}</b><div><h3>${l.nom}</h3><small>${[l.km !== null && `Environ ${Math.max(1, Math.round(l.km))} km`, l.pres && `près ${/^[aeiouyâéèêëîïôœ]/i.test(l.pres) ? 'd’' : 'de '}${l.pres}`, NOM_TYPE[l.type]].filter(Boolean).join(' · ')}</small></div></div>
     <p class="marques">${m.prises ? html`<span class="etiquette pris">Déjà pris ici</span>` : ''}${l.habitat && !l.coin ? html`<span class="etiquette habitat">Habitat favorable</span>` : ''}</p>
     ${m.prises ? html`<p class="mes-donnees"><b>Mes données :</b> ${pluriel(m.prises, nomEspece, auPluriel(nomEspece))} en ${pluriel(m.sorties, 'sortie')} ; la dernière, le ${dateCourte(m.derniere)}.</p>`
       : m.sorties ? html`<p class="mes-donnees"><b>Mes données :</b> ${pluriel(m.sorties, 'sortie')}, pas encore ${/^(l’)/.test(e.le) ? 'd’' : 'de '}${nomEspece}${m.touches ? `, ${pluriel(m.touches, 'touche ou raté', 'touches ou ratés')}` : ''}.</p>` : ''}
