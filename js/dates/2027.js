@@ -1,6 +1,7 @@
 // Dates de pêche 2027, Saône-et-Loire. Un fichier par année : pour 2028, copier ce fichier, tout revérifier,
 // puis l'ajouter dans js/calendrier.js et dans la liste FICHIERS de sw.js. Ne jamais recopier les dates sans les relire.
 // Statut : 'À confirmer' ou 'Confirmé' (seulement avec un texte officiel 2027 sous les yeux).
+// lieu : périodes où c'est ouvert seulement sur les eaux citées dans ouvertSur.
 // ferme : périodes fermées, premier et dernier jour compris. verifier : dates locales inconnues, rien n'est affiché à la place.
 const ARRETE = 'arrete'; const NATIONAL = 'national'; const FEDE = 'federation';
 const statut = 'À confirmer';
@@ -15,13 +16,13 @@ export default {
   // especes[id][catégorie]. Une espèce ou une catégorie absente s'affiche « À vérifier ».
   especes: {
     brochet: { 2: { ferme: [['2027-02-01', '2027-04-23']], source: ARRETE, statut } },
-    truite: { 1: { ferme: [['2027-01-01', '2027-03-12'], ['2027-09-20', '2027-12-31']], source: ARRETE, statut } },
+    truite: { 1: { ferme: [['2027-01-01', '2027-03-12'], ['2027-09-20', '2027-12-31']], source: ARRETE, statut }, 2: { ferme: [['2027-01-01', '2027-03-12']], note: 'Dates pour les cours d’eau. En étang ou en lac, à vérifier.', source: 'modif', statut } },
     perche: { 2: { ferme: [], source: ARRETE, statut } },
     carpe: { 2: { ferme: [], source: ARRETE, statut } },
     gardon: { 2: { ferme: [], source: ARRETE, statut } },
     tanche: { 2: { ferme: [], source: ARRETE, statut } },
-    sandre: { 2: { verifier: true, statut } },
-    'black-bass': { 2: { verifier: true, statut } },
+    sandre: { 2: { ferme: [['2027-03-15', '2027-04-23']], lieu: [['2027-04-24', '2027-05-14']], ouvertSur: 'la Saône et le Doubs', source: ARRETE, statut } },
+    'black-bass': { 2: { ferme: [['2027-04-18', '2027-06-18']], source: ARRETE, statut } },
   },
   leurres: { 2: { limites: [['2027-02-01', '2027-04-23']], source: NATIONAL, statut } },
   tailles: {

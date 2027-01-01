@@ -6,7 +6,7 @@ import { lire, ecrire } from './base.js';
 import { charger } from './donnees.js';
 import { remettreFichier } from './sauvegarde.js';
 import { FEDERATION } from './guide71.js';
-import { CATEGORIES, ETATS, anneeDe, donneesDe, enMots, sansAnnee, periodes, periodesLeurres, etat, leurres, phrase, changements, verbe, bientot, agenda } from './calendrier.js';
+import { CATEGORIES, ETATS, anneeDe, donneesDe, enMots, sansAnnee, periodes, periodesLeurres, etat, leurres, phrase, detail, changements, verbe, bientot, agenda } from './calendrier.js';
 
 /* ---------- Mes choix : catégorie et cartes prises (jamais le numéro) ---------- */
 const MES_CHOIX = 'calendrier';
@@ -38,13 +38,15 @@ export function brancherRappels(page) {
 /* ---------- Fiche d'un poisson ---------- */
 export async function statutFiche(id) {
   const { cat } = await lireChoix(); const jour = jourLocal(); const annee = anneeDe(jour); const e = etat(id, jour, cat); const d = donneesDe(annee);
-  return html`<div class="statut-fiche" id="statut">${marqueEtat(e.code)}<p><b>${phrase(e)}</b><br><small>Aujourd’hui, en ${CATEGORIES[cat]}${d ? `. Dates ${annee} : ${(d.especes[id]?.[cat]?.statut || d.statut).toLocaleLowerCase('fr')}` : ` (${annee})`}</small></p></div><a class="bouton" href="#/calendrier">${brut(icone('calendrier'))} Calendrier de pêche</a>`;
+  return html`<div class="statut-fiche" id="statut">${marqueEtat(e.code)}<p><b>${phrase(e, detail(id, annee, cat)?.ouvertSur)}</b><br>${detail(id, annee, cat)?.note ? html`${detail(id, annee, cat).note}<br>` : ''}<small>Aujourd’hui, en ${CATEGORIES[cat]}${d ? `. Dates ${annee} : ${(d.especes[id]?.[cat]?.statut || d.statut).toLocaleLowerCase('fr')}` : ` (${annee})`}</small></p></div><a class="bouton" href="#/calendrier">${brut(icone('calendrier'))} Calendrier de pêche</a>`;
 }
 
 /* ---------- Lors d'une prise : { graves, legers }, sans jamais bloquer ---------- */
 export function avisPrise(id, jour, cat, tailleCm, r) {
   const graves = []; const legers = []; const annee = anneeDe(jour); const e = etat(id, jour, cat);
   if (e.code === 'ferme') graves.push(`Pêche fermée le ${enMots(jour)} en ${CATEGORIES[cat]} (date à confirmer). Remets ce poisson à l’eau tout de suite. En étang privé, demande la règle au propriétaire.`);
+  if (e.code === 'lieu') legers.push(`${phrase(e, detail(id, annee, cat).ouvertSur)} (à confirmer). Ailleurs, c’est fermé : remets ce poisson à l’eau.`);
+  if (e.code === 'ferme' && detail(id, annee, cat).note) legers.push(detail(id, annee, cat).note);
   if (e.code === 'absent') legers.push(`Dates non disponibles pour ${annee} : vérifie que la pêche est ouverte.`);
   if (e.code === 'verifier') legers.push(`Dates ${annee} à vérifier pour ce poisson en ${CATEGORIES[cat]}.`);
   if (r.tailleMin && tailleCm && tailleCm < r.tailleMin) graves.push(`Trop petit : sous la taille minimale notée (${fr(r.tailleMin)} cm). À relâcher, sauf règle différente du lieu.`);
@@ -54,7 +56,7 @@ export function avisPrise(id, jour, cat, tailleCm, r) {
 
 /* ---------- Page ---------- */
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-const ORDRE = ['ouvert', 'ferme', 'verifier', 'absent'];
+const ORDRE = ['ouvert', 'ferme', 'lieu', 'verifier', 'absent'];
 const joursDans = (annee) => (new Date(Date.UTC(annee, 1, 29)).getUTCMonth() === 1 ? 366 : 365);
 const rang = (j) => Math.round((Date.parse(`${j}T12:00:00Z`) - Date.parse(`${j.slice(0, 4)}-01-01T12:00:00Z`)) / 864e5);
 
@@ -62,16 +64,16 @@ function blocAujourdhui(jour, cat) {
   const l = ESPECES.map((e) => ({ e, x: etat(e.id, jour, cat) })); const v = leurres(jour, cat);
   return html`<section class="carte" id="aujourdhui"><h2>Aujourd’hui</h2><p class="petit">${belleDate(jour)}, ${CATEGORIES[cat]}</p>
     ${v.code === 'limite' ? html`<p class="attention">${brut(icone('attention'))}<span><b>Leurres et vif limités jusqu’au ${sansAnnee(v.fin)} inclus.</b> Le vif, le poisson mort et la plupart des leurres sont interdits, même pour un autre poisson. À confirmer.</span></p>` : ''}
-    ${ORDRE.map((c) => { const ici = l.filter((y) => y.x.code === c); return ici.length ? html`<div class="groupe-etat" data-etat="${c}">${marqueEtat(c, `${ETATS[c]} (${ici.length})`)}<ul>${ici.map(({ e, x }) => html`<li><a href="#/poisson/${e.id}">${e.nom}</a>${x.suite ? html`<small>${phrase(x)}</small>` : ''}</li>`)}</ul></div>` : ''; })}</section>`;
+    ${ORDRE.map((c) => { const ici = l.filter((y) => y.x.code === c); return ici.length ? html`<div class="groupe-etat" data-etat="${c}">${marqueEtat(c, `${ETATS[c]} (${ici.length})`)}<ul>${ici.map(({ e, x }) => html`<li><a href="#/poisson/${e.id}">${e.nom}</a>${x.suite ? html`<small>${phrase(x, detail(e.id, anneeDe(jour), cat)?.ouvertSur)}</small>` : ''}</li>`)}</ul></div>` : ''; })}</section>`;
 }
-const ligneFrise = (nom, liste, annee, jour, href) => { const n = joursDans(annee);
-  return html`<li><p>${href ? html`<a href="${href}">${nom}</a>` : html`<b>${nom}</b>`}<small>${liste.length === 1 ? (liste[0][2] === 'ouvert' ? 'Ouvert toute l’année' : ETATS[liste[0][2]]) : liste.filter(([, , c]) => ['ferme', 'limite'].includes(c)).map(([a, b, c]) => `${ETATS[c]} du ${sansAnnee(a)} au ${sansAnnee(b)}`).join(', ')}</small></p>
+const ligneFrise = (nom, liste, annee, jour, href, d) => { const n = joursDans(annee);
+  return html`<li><p>${href ? html`<a href="${href}">${nom}</a>` : html`<b>${nom}</b>`}<small>${liste.length === 1 ? (liste[0][2] === 'ouvert' ? 'Ouvert toute l’année' : ETATS[liste[0][2]]) : liste.filter(([, , c]) => ['ferme', 'limite', 'lieu'].includes(c)).map(([a, b, c]) => `${c === 'lieu' ? `Ouvert seulement sur ${d.ouvertSur}` : ETATS[c]} du ${sansAnnee(a)} au ${sansAnnee(b)}`).join('. ')}${d?.note ? `. ${d.note}` : ''}</small></p>
     <div class="barre-annee" aria-hidden="true">${liste.map(([a, b, c]) => { const l = ((rang(b) - rang(a) + 1) / n) * 100; return html`<i class="${c}" style="width:${l.toFixed(3)}%">${brut(icone(`etat-${c}`))}${l > 34 ? ETATS[c] : ''}</i>`; })}${anneeDe(jour) === annee ? html`<em style="left:${((rang(jour) + 0.5) / n * 100).toFixed(2)}%"></em>` : ''}</div></li>`; };
 function blocFrise(annee, jour, cat) {
   const d = donneesDe(annee);
   return html`<section class="carte" id="frise"><div class="entete-nav"><button type="button" data-annee="-1" aria-label="Année précédente">${brut(icone('retour'))}</button><h2>L’année ${annee}</h2><button type="button" class="suivant" data-annee="1" aria-label="Année suivante">${brut(icone('retour'))}</button></div>
     ${d ? html`<div class="mois-frise" aria-hidden="true">${['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'].map((m) => html`<span>${m}</span>`)}</div>
-      <ul class="frise">${ligneFrise('Leurres et vif', periodesLeurres(annee, cat), annee, jour)}${ESPECES.map((e) => ligneFrise(e.nom, periodes(e.id, annee, cat), annee, jour, `#/poisson/${e.id}`))}</ul>${anneeDe(jour) === annee ? html`<p class="petit">Le trait rouge marque aujourd’hui.</p>` : ''}`
+      <ul class="frise">${ligneFrise('Leurres et vif', periodesLeurres(annee, cat), annee, jour)}${ESPECES.map((e) => ligneFrise(e.nom, periodes(e.id, annee, cat), annee, jour, `#/poisson/${e.id}`, detail(e.id, annee, cat)))}</ul>${anneeDe(jour) === annee ? html`<p class="petit">Le trait rouge marque aujourd’hui.</p>` : ''}`
       : html`<div class="sans-dates">${marqueEtat('absent')}<p>Je n’ai pas les dates ${annee}, et je n’utilise jamais celles d’une autre année.</p></div>`}</section>`;
 }
 const genreSortie = (s, jour) => (s.date > jour ? 'prevue' : s.date === jour && !s.terminee ? 'jour' : 'passee');

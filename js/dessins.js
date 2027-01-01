@@ -37,6 +37,7 @@ const ICONES = {
   partager: '<path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5"/><path d="M7 11H5v9.5h14V11h-2"/>',
   calendrier: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.5v4M16 2.5v4M8 14h.1M12 14h.1M16 14h.1M8 17h.1M12 17h.1"/>',
   'etat-ouvert': '<path d="M4.5 12.5l5 5L19.5 7"/>', 'etat-libre': '<path d="M4.5 12.5l5 5L19.5 7"/>', 'etat-ferme': '<path d="M6 6l12 12M18 6L6 18"/>', 'etat-limite': '<path d="M12 4v10M12 19v.1"/>',
+  'etat-lieu': '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><path d="M12 10h.1"/>',
   'etat-verifier': '<path d="M8.5 8.5a3.6 3.6 0 1 1 5.2 3.2c-1.2.7-1.7 1.4-1.7 2.8M12 19v.1"/>', 'etat-absent': '<path d="M5 12h14"/>',
   boussole: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   pression: '<circle cx="12" cy="13" r="8.5"/><path d="M12 13l3.5-4M7 13h.1M17 13h.1M12 8v.1M9 20h6"/>',
