@@ -8,6 +8,7 @@ export default {
   annee: 2027, departement: 'Saône-et-Loire', verifieLe: '2027-01-01', statut,
   sources: {
     [ARRETE]: { nom: 'Arrêté préfectoral permanent n° 71-2022-12-22-00001 (règles appliquées à 2027)', lien: 'https://www.peche-saone-et-loire.fr/wp-content/uploads/2022/12/AP-permanent-pêche-2023-VF.pdf' },
+    modif: { nom: 'Arrêté modificatif n° 71-2026-01-09-00001 du 9 janvier 2026', lien: 'https://www.saone-et-loire.gouv.fr/contenu/telechargement/35866/301398/file/20260109_AP_Modif.pdf' },
     [FEDE]: { nom: 'Fédération de pêche de Saône-et-Loire, page Réglementation', lien: 'https://www.peche-saone-et-loire.fr/peche-pratique/extrait-de-la-reglementation/' },
     [NATIONAL]: { nom: 'Code de l’environnement, article R436-33, cité par la fédération', lien: 'https://www.peche-saone-et-loire.fr/peche-pratique/extrait-de-la-reglementation/peche-carnassiers-pendant-fermeture-de-peche-brochet/' },
   },
