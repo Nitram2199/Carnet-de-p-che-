@@ -34,6 +34,7 @@ const ICONES = {
   thermo: '<path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0zM12 9v8"/>',
   goutte: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
   attention: '<path d="M12 3.5L21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.1"/>',
+  partager: '<path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5"/><path d="M7 11H5v9.5h14V11h-2"/>',
   boussole: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   pression: '<circle cx="12" cy="13" r="8.5"/><path d="M12 13l3.5-4M7 13h.1M17 13h.1M12 8v.1M9 20h6"/>',
   monte: '<path d="M4 18L18 6M10 6h8v8"/>', stable: '<path d="M3 12h17M14 6l6 6-6 6"/>', baisse: '<path d="M4 6l14 12M10 18h8v-8"/>',

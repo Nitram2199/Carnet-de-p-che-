@@ -34,6 +34,11 @@ export function resumeMeteo(x) {
   if (rien) return attente && !lointain ? 'Météo en attente' : '';
   return [v.temp !== null && `${ENTIER(v.temp)} °C`, v.vent !== null && `vent ${ENTIER(v.vent)} km/h`, v.tendance && COURT[v.tendance]].filter(Boolean).join(', ') || 'Météo notée';
 }
+// Pour l'image à partager : le ciel, la température et le vent, sans jamais nommer le lieu
+export function meteoPartage(s) {
+  const { v, t } = meteoDe(s, tous); const note = s.meteo?.ciel?.join(', ') || s.meteo?.texte || '';
+  return [note || ciel(v.code, t)[1], v.temp !== null && `${ENTIER(v.temp)} °C`, v.vent !== null && `vent ${ENTIER(v.vent)} km/h`].filter(Boolean).join(', ');
+}
 export const lienMeteo = (x) => `#/meteo/${genreDe(x)}/${x.id}`;
 export const lireMeteo = (x) => meteoDe(x, tous);
 

@@ -9,6 +9,7 @@ import { ligneTouche, compterTouches, aCompleter, badge, CAUSES } from './page-g
 import { carteBilan, rappelBilan } from './page-coin.js';
 import { bandeTampons, feterTampons } from './page-jeu.js';
 import { carteMeteo, resumeMeteo, blocLieu, brancherLieu, noterLieu } from './page-meteo.js';
+import { sortiePartageable } from './page-partage.js';
 import { synchroniser, jourParis, heureParis } from './meteo.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
@@ -94,6 +95,7 @@ export async function detailSortie(id) {
         ${meteo ? html`<p>${brut(icone('meteo'))} ${meteo}</p>` : ''}${s.note ? html`<p class="note">${s.note}</p>` : ''}
         <a class="bouton" href="#/sortie/${id}/modifier">${brut(icone('crayon'))} Modifier</a></div>
       ${s.terminee ? resume(s, liste, tr) : rappelBilan(s, sorties)}
+      ${sortiePartageable(s, liste) ? html`<a class="bouton" href="#/partager/sortie/${id}">${brut(icone('partager'))} Partager ma sortie</a>` : ''}
       ${s.terminee ? carteBilan(s) : ''}
       ${!s.terminee && s.date === jourLocal() ? html`<a class="bouton principal" href="#/gants?sortie=${id}">${brut(icone('gants'))} Mode gants</a>` : ''}
       <h2>${liste.length ? pluriel(liste.length, 'prise') : 'Pas encore de prise'}</h2>

@@ -46,6 +46,15 @@ export const TAMPONS = [
   { id: 'fete', nom: 'Pêche de fête', aide: 'Pars pêcher entre le 1er décembre et le 6 janvier.' },
 ];
 
+// Ce qu'une prise avait d'exceptionnel le jour même : première du carnet, ou taille battue pour l'espèce
+export function exploitDe(p, prises) {
+  const avant = prises.filter((x) => x.id !== p.id && (x.date.localeCompare(p.date) || x.creeLe - p.creeLe) < 0);
+  if (!avant.length) return 'premiere';
+  if (p.especeId === 'inconnue' || !p.tailleCm) return null;
+  const tailles = avant.filter((x) => x.especeId === p.especeId && x.tailleCm).map((x) => x.tailleCm);
+  return tailles.length && p.tailleCm > Math.max(...tailles) ? 'record' : null;
+}
+
 // Renvoie { idTampon: 'AAAA-MM-JJ' } pour les tampons gagnés
 export function tamponsGagnes({ prises, sorties }) {
   const g = {};

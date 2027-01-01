@@ -207,6 +207,7 @@ export async function detailPrise(id) {
       <p class="quand">${belleDate(jourLocal(new Date(p.date)))} à ${heure(p.date)}</p>
       ${lignes.length ? html`<dl class="carte">${lignes.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>` : ''}
       <div class="pile"><a class="bouton principal" href="#/prise/${id}/modifier">${brut(icone('crayon'))} ${e === INCONNUE ? 'Trouver l’espèce ou modifier' : 'Modifier'}</a>
+      <a class="bouton" href="#/partager/prise/${id}">${brut(icone('partager'))} Partager ma prise</a>
       ${s ? html`<a class="bouton" href="#/sortie/${s.id}">Voir la sortie</a>` : ''}
       <a class="bouton" href="${lienMeteo(p)}">${brut(icone('meteo'))} ${resumeMeteo(p) ? 'Corriger la météo' : 'Compléter la météo'}</a>
       ${e === INCONNUE ? '' : html`<a class="bouton" href="#/poisson/${e.id}">Voir la fiche du poisson</a>`}</div>`,
