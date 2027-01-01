@@ -11,11 +11,10 @@ import { bandeTampons, feterTampons } from './page-jeu.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
 
-export const lignePrise = (p) => lignePriseAvec(p, poisson);
-export function lignePriseAvec(p, dessin) {
+export function lignePrise(p) {
   const e = especeParId(p.especeId);
   const infos = [p.tailleCm && `${fr(p.tailleCm)} cm`, p.poidsG && poids(p.poidsG), p.pecheur].filter(Boolean).join(' · ');
-  return html`<li><a class="ligne" href="#/prise/${p.id}${p.aCompleter ? '/modifier' : ''}">${brut(dessin(p.especeId))}<span><b>${p.aCompleter ? 'Prise' : e.nom}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(p.date)}, ${heure(p.date)}</small>${p.aCompleter ? badge : ''}</span></a></li>`;
+  return html`<li><a class="ligne" href="#/prise/${p.id}${p.aCompleter ? '/modifier' : ''}">${brut(poisson(p.especeId))}<span><b>${p.aCompleter ? 'Prise' : e.nom}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(p.date)}, ${heure(p.date)}</small>${p.aCompleter ? badge : ''}</span></a></li>`;
 }
 
 function etat(s) {

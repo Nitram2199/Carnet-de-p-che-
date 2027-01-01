@@ -2,7 +2,7 @@
 import { html, brut, bulle, pluriel, dateCourte, belleDate, message, confirmer, uniques, urlPhoto, oublierUrl } from './outils.js';
 import { charger } from './donnees.js';
 import { ESPECES, INCONNUE, especeParId } from './especes.js';
-import { bouchon, icone, poisson } from './dessins.js';
+import { icone, poisson } from './dessins.js';
 import { CAUSES } from './page-gants.js';
 import { statistiques, statsTouches, meilleur, memeLieu } from './stats.js';
 import { toutLire, lire, ecrire, nouvelId } from './base.js';
@@ -55,7 +55,7 @@ export async function pageCoins() {
   const autres = uniques(sorties.map((s) => s.lieu)).filter((n) => !coins.some((c) => memeLieu(c.nom, n)));
   return {
     onglet: 'journal', titre: 'Mes coins', retour: '#/journal',
-    corps: html`${bulle('Tes coins secrets restent dans ce téléphone. Promis, je ne dirai rien aux autres flotteurs !')}
+    corps: html`${bulle('Tes coins secrets restent dans ce téléphone. Personne d’autre ne peut les voir.')}
       <a class="bouton principal" href="#/nouveau-coin">${brut(icone('plus'))} Ajouter un coin</a>
       <ul class="liste sorties">${coins.map((c) => { const la = sorties.filter((s) => memeLieu(s.lieu, c.nom)); const nb = prises.filter((p) => la.some((s) => s.id === p.sortieId)).length;
         return html`<li><a class="carte sortie" href="#/coin/${c.id}"><b>${c.nom}</b><small>${pluriel(la.length, 'sortie')} · ${pluriel(nb, 'prise')}${c.gps ? ' · Position notée' : ''}</small></a></li>`; })}</ul>
@@ -146,7 +146,7 @@ export async function galerie() {
         if (img) return;
         const photo = await lire('photos', target.dataset.photo).catch(() => null);
         if (!target.dataset.visible || !target.isConnected || target.querySelector('img')) return;
-        if (photo) { const i = new Image(); i.alt = ''; i.src = urlPhoto(photo); target.append(i); } else target.innerHTML = bouchon();
+        if (photo) { const i = new Image(); i.alt = ''; i.src = urlPhoto(photo); target.append(i); } else target.innerHTML = icone('photo');
       }), { rootMargin: '700px' });
       page.querySelectorAll('[data-photo]').forEach((x) => voir.observe(x));
     },

@@ -4,7 +4,7 @@ import { icone, poisson } from './dessins.js';
 import { ESPECES } from './especes.js';
 import { charger, plusGros, decouvertes, pecheursConnus } from './donnees.js';
 import { toutLire, lire, ecrire, nouvelId } from './base.js';
-import { enFete } from './fetes.js';
+import { enFete, houx } from './fetes.js';
 import { scene } from './jeu.js';
 import { medaille, fond } from './dessins-coin.js';
 
@@ -155,12 +155,12 @@ export async function musee() {
   const { prises } = await charger(); const vus = decouvertes(prises); const la = ESPECES.filter((e) => vus.has(e.id)); const reste = ESPECES.length - la.length;
   const premiere = (id) => prises.filter((p) => p.especeId === id).at(-1);
   const record = (id) => { const g = plusGros(prises.filter((p) => p.especeId === id)); return g ? (g.tailleCm ? `${fr(g.tailleCm)} cm` : poids(g.poidsG)) : ''; };
-  const bonnet = enFete();
+  const fete = enFete();
   return {
     onglet: 'poissons', titre: 'Mon musée', retour: '#/poissons', memoire: true,
-    corps: html`<div class="aquarium">${brut('<div class="rayons" aria-hidden="true"></div>')}${brut(fond())}
+    corps: html`<div class="aquarium">${fete ? brut(houx()) : ''}${brut('<div class="rayons" aria-hidden="true"></div>')}${brut(fond())}
         ${brut(Array.from({ length: 9 }, (_, i) => `<i class="bulle-eau" aria-hidden="true" style="--x:${(i * 41 + 12) % 94}%;--t:${6 + (i % 4) * 4}px;--duree:${5 + (i % 4)}s;--d:-${(i * 1.7).toFixed(1)}s"></i>`).join(''))}
-        ${la.map((e, i) => { const k = scene(e.id).taille; return html`<div class="nageur" style="--l:${Math.round(31 * k)}%;--y:${(NIVEAUX.indexOf(e.id) / (NIVEAUX.length - 1)).toFixed(3)};--p:${((i * 0.37 + 0.2) % 1).toFixed(2)};--duree:${22 + ((i * 7) % 14)}s;--d:-${(i * 5.3 + 3).toFixed(1)}s"><button type="button" data-espece="${e.id}" aria-label="${e.nom}">${brut(poisson(e.id, { bonnet }))}</button></div>`; })}
+        ${la.map((e, i) => { const k = scene(e.id).taille; return html`<div class="nageur" style="--l:${Math.round(31 * k)}%;--y:${(NIVEAUX.indexOf(e.id) / (NIVEAUX.length - 1)).toFixed(3)};--p:${((i * 0.37 + 0.2) % 1).toFixed(2)};--duree:${22 + ((i * 7) % 14)}s;--d:-${(i * 5.3 + 3).toFixed(1)}s"><button type="button" data-espece="${e.id}" aria-label="${e.nom}">${brut(poisson(e.id))}</button></div>`; })}
         ${la.length ? '' : html`<p class="vide">L’aquarium attend son premier poisson.</p>`}</div>
       ${bulle(!la.length ? 'Chaque espèce que tu attrapes viendra nager ici. En dessin, bien sûr !' : reste ? `${pluriel(la.length, 'espèce')} dans l’eau. Il reste ${pluriel(reste, 'place')} ! Touche un poisson pour le saluer.` : 'Aquarium complet ! Les 16 espèces nagent ensemble.')}
       ${la.length ? html`<h2>Les pensionnaires</h2><ul class="liste">${la.map((e) => html`<li><a class="ligne" href="#/poisson/${e.id}">${brut(poisson(e.id))}<span><b>${e.nom}</b><small>Arrivée le ${dateCourte(premiere(e.id).date)}</small>${record(e.id) ? html`<small>Record : ${record(e.id)}</small>` : ''}</span></a></li>`)}</ul>` : ''}`,
@@ -168,7 +168,7 @@ export async function musee() {
       page.querySelector('.aquarium').addEventListener('click', async (e) => {
         const id = e.target.closest('[data-espece]')?.dataset.espece; if (!id) return;
         const esp = ESPECES.find((x) => x.id === id);
-        const r = await fenetre({ titre: esp.nom, classe: 'fete', contenu: html`<div class="vitrine">${brut(poisson(id, { bonnet }))}</div><p>Arrivée le ${dateCourte(premiere(id).date)}.${record(id) ? ` Ton record : ${record(id)}.` : ''}</p>`, boutons: [['fiche', 'Voir sa fiche', 'principal'], ['non', 'Retour à l’aquarium', '']] });
+        const r = await fenetre({ titre: esp.nom, classe: 'fete', contenu: html`<div class="vitrine">${brut(poisson(id))}</div><p>Arrivée le ${dateCourte(premiere(id).date)}.${record(id) ? ` Ton record : ${record(id)}.` : ''}</p>`, boutons: [['fiche', 'Voir sa fiche', 'principal'], ['non', 'Retour à l’aquarium', '']] });
         if (r === 'fiche') location.hash = `#/poisson/${id}`;
       });
     },

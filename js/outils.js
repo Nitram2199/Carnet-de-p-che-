@@ -1,5 +1,4 @@
 // Petits outils partagés : HTML sûr, dates, nombres, fenêtres, messages, photos.
-import { bouchon } from './dessins.js';
 
 class Sur { constructor(t) { this.t = t; } toString() { return this.t; } }
 export const brut = (t) => new Sur(t);
@@ -23,7 +22,7 @@ export const poids = (g) => (g >= 1000 ? `${fr(g / 1000)} kg` : `${fr(g)} g`);
 export const pluriel = (x, mot, mots = `${mot}s`) => `${x} ${x > 1 ? mots : mot}`;
 export const uniques = (l) => { const vus = new Set(); return l.filter((x) => { const k = (x || '').trim().toLocaleLowerCase('fr'); return k && !vus.has(k) && vus.add(k); }); };
 
-export const bulle = (contenu) => html`<div class="parole">${brut(bouchon())}<div class="bulle">${contenu}</div></div>`;
+export const bulle = (contenu) => html`<div class="marge">${contenu}</div>`;
 
 export function fenetre({ titre, contenu = '', boutons = [['ok', 'D’accord', 'principal']], classe = '' }) {
   return new Promise((ok) => {

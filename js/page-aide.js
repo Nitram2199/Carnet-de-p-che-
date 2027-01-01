@@ -1,5 +1,5 @@
 import { html, brut, bulle, message, confirmer } from './outils.js';
-import { bouchon, icone } from './dessins.js';
+import { flotteur, icone } from './dessins.js';
 import { dessinNoeud, dessinMontage, dessinGeste } from './dessins-aide.js';
 import { medailleMenu, boite } from './dessins-coin.js';
 import { COMPETENCES, lireCompetences, lireBoite } from './page-coin.js';
@@ -18,7 +18,7 @@ export async function aide() {
   return {
     onglet: 'aide', titre: 'Coup de main', memoire: true,
     corps: html`<div class="menu">
-      ${entree('mord-pas', bouchon(), 'Ça ne mord pas ?', '4 questions, 3 idées à essayer', 'vedette')}
+      ${entree('mord-pas', flotteur(), 'Ça ne mord pas ?', '4 questions, 3 idées à essayer', 'vedette')}
       ${entree('checklist', dessinGeste('epuisette'), 'Préparer mes affaires', `${l.filter((x) => x.coche).length} sur ${l.length} dans le sac`)}
       ${entree('boite', boite(), 'Ma boîte à pêche', achats ? `${achats} à acheter` : 'Matériel, prêts et achats')}
       ${entree('competences', medailleMenu(), 'Mes compétences', `${faites.size} sur ${COMPETENCES.length} validées`)}

@@ -5,8 +5,7 @@ import { ESPECES } from './especes.js';
 import { icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros } from './donnees.js';
 import { ecrire, lire } from './base.js';
-import { vignetteMusee } from './dessins-coin.js';
-import { lignePriseAvec } from './page-journal.js';
+import { lignePrise } from './page-journal.js';
 
 export async function encyclopedie() {
   const { prises } = await charger();
@@ -16,12 +15,12 @@ export async function encyclopedie() {
     : vus.size === total ? 'Les 16 poissons sont dans ton carnet. Collection complète !'
       : `Déjà ${pluriel(vus.size, 'poisson')} en couleurs. Qui sera le prochain ?`;
   return {
-    onglet: 'poissons', titre: 'Mes poissons', memoire: true, nature: true,
+    onglet: 'poissons', titre: 'Mes poissons', memoire: true,
     corps: html`
       <div class="compteur"><strong>${vus.size} / ${total}</strong> ${vus.size > 1 ? 'découverts' : 'découvert'}
-        <div class="jauge" aria-hidden="true"><i style="width:${(vus.size / total) * 100}%"></i></div></div>
+        <div class="jauge seize" aria-hidden="true"><i style="width:${(vus.size / total) * 100}%"></i></div></div>
       <p class="marge">${salut()}${mot}</p>
-      <a class="vers-musee" href="#/musee">${brut(vignetteMusee())}<span><b>Mon musée</b><small>${vus.size ? 'Tes poissons nagent ici' : 'L’aquarium est encore vide'}</small></span></a>
+      <a class="vers-musee" href="#/musee"><span><b>Mon musée</b><small>${vus.size ? 'Tes poissons nagent ici' : 'L’aquarium est encore vide'}</small></span></a>
       <ul class="grille">${ESPECES.map((e, i) => html`<li><a class="tuile ${vus.has(e.id) ? 'trouve' : ''}" href="#/poisson/${e.id}">
         <span class="numero" aria-hidden="true">Pl. ${romain(i)}</span><span class="cadre-planche">${brut(planche(e.id, { encre: !vus.has(e.id) }))}${vus.has(e.id) ? brut('<span class="encre">Observé</span>') : ''}</span><span>${e.nom}</span><em lang="la">${e.latin}</em>${vus.has(e.id) ? '' : brut('<span class="cache-visuel">pas encore découvert</span>')}</a></li>`)}</ul>
       <p class="pied"><a href="#/credits">Crédits des planches</a></p>`,
@@ -47,7 +46,7 @@ export async function fiche(id) {
   const revele = miennes.length && !vues.has(id); if (miennes.length) vues.add(id); // la planche se colore à la première ouverture
   const parPecheur = uniques(miennes.map((p) => p.pecheur)).map((n) => [n, plusGros(miennes.filter((p) => p.pecheur === n))]).filter(([, p]) => p);
   return {
-    onglet: 'poissons', titre: e.nom, retour: '#/poissons', nature: true,
+    onglet: 'poissons', titre: e.nom, retour: '#/poissons',
     corps: html`
       <div class="vitrine"><span class="encre">${miennes.length ? 'Observé' : 'Pas encore attrapé'}</span><div class="numero">Pl. ${numero}</div>
         <div class="cadre-planche">${revele && pl ? brut(`<div class="dessous" aria-hidden="true">${planche(id, { encre: true })}</div>`) : ''}<div class="${revele ? 'revele' : ''}">${brut(planche(id, { encre: !miennes.length, titre: `Planche : ${e.nom}` }))}</div></div>
@@ -73,7 +72,7 @@ export async function fiche(id) {
         <p class="petit">En étang privé, c’est souvent le propriétaire qui fixe les règles : demande-lui.${r.modifie ? ' Ces règles ont été modifiées par toi.' : ''}</p>
         <a class="bouton" href="#/regles/${id}">${brut(icone('crayon'))} Modifier les règles</a></section>
       <section class="carte astuce"><h2>Conseil de terrain</h2><p>${e.conseil}</p></section>
-      ${miennes.length ? html`<h2>Mes prises</h2><ul class="liste">${miennes.map((p) => lignePriseAvec(p, (i) => planche(i)))}</ul>` : ''}`,
+      ${miennes.length ? html`<h2>Mes prises</h2><ul class="liste">${miennes.map((p) => lignePrise(p))}</ul>` : ''}`,
   };
 }
 
@@ -109,7 +108,7 @@ export async function modifierRegles(id) {
 
 export async function credits() {
   return {
-    onglet: 'poissons', titre: 'Crédits', retour: '#/poissons', nature: true,
+    onglet: 'poissons', titre: 'Crédits', retour: '#/poissons',
     corps: html`<p class="marge">Les planches viennent de livres anciens. Merci à leurs auteurs et aux bibliothèques qui les partagent.</p>
       <ul class="credits">${ESPECES.map((e, i) => { const p = PLANCHES[e.id]; return html`<li><b>Pl. ${romain(i)}. ${e.nom}</b><p><em lang="la">${e.latin}</em></p>${p ? html`<p>Auteur : ${p.auteur}, ${p.annee}</p><p>Ouvrage : ${p.ouvrage}</p><p>Légende d’origine : ${p.legende}</p><p>Licence : ${p.licence}</p><a href="${p.source}" target="_blank" rel="noopener">Voir la source (avec réseau)</a>` : html`<p>Planche à venir.</p>`}</li>`; })}</ul>
       <p class="petit">Images modifiées pour ce carnet : poissons détourés, tournés vers la droite et compressés. Les anciens noms latins ont parfois changé depuis.</p>

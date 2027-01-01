@@ -1,6 +1,6 @@
 // Démarrage et navigation entre les pages.
 import { html, brut, libererPhotos, fenetre } from './outils.js';
-import { icone, bouchon } from './dessins.js';
+import { icone } from './dessins.js';
 import { lire } from './base.js';
 import { enFete, reglerFetes, neige, guirlande, branche, paysage } from './fetes.js';
 import { encyclopedie, fiche, modifierRegles, credits } from './page-poissons.js';
@@ -75,7 +75,6 @@ async function afficher() {
   if (!vue) { location.replace('#/poissons'); return; }
   const memePage = actuelle?.route === route && actuelle.requete === requete;
   page.innerHTML = html`<h1 tabindex="-1">${vue.titre}</h1>${vue.corps}`;
-  document.getElementById('nature').media = vue.nature ? 'all' : 'not all'; // aperçu : seules quelques pages ont le nouveau style
   page.className = memePage ? '' : 'entree';
   document.title = `${vue.titre} · Carnet de Pêche`;
   document.body.classList.toggle('gants', !!vue.plein);
@@ -104,7 +103,6 @@ function decorer() {
   decor = f;
   document.body.classList.toggle('noel', f);
   for (const [id, dessin] of Object.entries({ neige, guirlande, branche, paysage })) document.getElementById(id).innerHTML = f ? dessin() : '';
-  document.getElementById('logo').innerHTML = bouchon();
   return true;
 }
 document.addEventListener('decor', () => { if (decorer()) afficher(); });

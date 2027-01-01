@@ -23,7 +23,7 @@ export async function pageReglages() {
       <section class="carte"><h2>État de l’application</h2>
         <p>${pret ? 'Prête à fonctionner sans réseau.' : 'Pas encore prête hors ligne. Reste connecté, ferme puis rouvre l’application.'}</p>
         ${version ? html`<p class="petit">Version ${version}</p>` : ''}</section>
-      <p class="petit">Dessins originaux. Polices Fredoka et Nunito, sous licence libre SIL OFL. Les règles de pêche sont données à titre indicatif : vérifie toujours sur place.</p>`,
+      <p class="petit">Planches anciennes et polices libres : <a href="#/credits">voir les crédits</a>. Autres dessins originaux. Les règles de pêche sont données à titre indicatif : vérifie toujours sur place.</p>`,
     apres(page, aller, recharger) {
       page.querySelector('#fetes').addEventListener('change', async (e) => {
         const visible = e.target.checked; reglerFetes(visible);
