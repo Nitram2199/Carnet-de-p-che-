@@ -19,7 +19,7 @@ await p.evaluate(async () => {
 });
 await p.reload(); await p.getByText('1 / 16').waitFor(); const avant = await tout(); assert.equal(avant.prises[0].length, 3); await c.close();
 site.dossier = racine; [c, p] = await ouvrir(tel); await p.locator('#mise-a-jour button').click();
-await p.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0].endsWith('9.0.0'); }); await p.locator('.tuile.trouve .planche').waitFor(); await p.getByText('1 / 16').waitFor();
+await p.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0].endsWith('9.0.1'); }); await p.locator('.tuile.trouve .planche').waitFor(); await p.getByText('1 / 16').waitFor();
 { const { version, meteo, ...reste } = await tout(); const { version: v0, meteo: _, ...anciens } = avant; assert.deepEqual([v0, version, meteo[0]], [process.argv[2] === 'maj9' ? 5 : 4, 5, []]); assert.deepEqual(reste, anciens); } ok('mise à jour de la base : données et photo identiques, octet par octet'); await c.close();
 serveur.closeAllConnections(); await new Promise((r) => serveur.close(r)); [c, p] = await ouvrir(tel); erreurs.length = 0;
 await p.goto(`${URL0}#/poisson/carpe`); await p.locator('.collee img').waitFor(); await p.getByText('35 cm').first().waitFor(); await p.waitForTimeout(2300); await photo(p, 'd1-apres-maj');

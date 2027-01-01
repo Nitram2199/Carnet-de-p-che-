@@ -8,18 +8,18 @@ const SERVEURS = ['https://overpass.private.coffee/api/interpreter', 'https://ov
 export const DISTANCES = [5, 10, 20, 30];
 export const requete = ({ lat, lon }, kmMax) => {
   const z = `(around:${kmMax * 1000},${lat.toFixed(2)},${lon.toFixed(2)})`;
-  return `[out:json][timeout:40];
+  return `[out:json][timeout:40][maxsize:134217728];
 (way${z}[natural=water][water!~"^(basin|wastewater|lock|ditch|moat|stream|river|canal|pool|fountain|reflecting_pool)$"](if:length()>300);relation${z}[natural=water][water!~"^(basin|wastewater|lock|ditch|moat|stream|river|canal|pool|fountain|reflecting_pool)$"];nwr${z}[leisure=fishing];nwr${z}[leisure=slipway];nwr${z}[fishing];nwr${z}[man_made=pier];nwr${z}[natural=wetland];nwr${z}[waterway~"^(lock_gate|weir|dam)$"];node${z}[place~"^(city|town|village)$"];);out tags center bb qt;
 (way${z}[waterway~"^(river|canal)$"];way${z}[leisure=nature_reserve];relation${z}[leisure=nature_reserve];way${z}[boundary=protected_area][protect_class~"^(1|1a|1b|2|3|4)$"];relation${z}[boundary=protected_area][protect_class~"^(1|1a|1b|2|3|4)$"];);out geom qt;`;
 };
 
 const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
-export async function demanderCarte(point, kmMax) {
+export async function demanderCarte(point, kmMax, patienter = () => {}) {
   let erreur;
-  // Les serveurs sont gratuits et partagés : trois essais au plus, en laissant souffler
-  for (const [i, url] of [SERVEURS[0], SERVEURS[1], SERVEURS[0]].entries()) {
+  // Les serveurs sont gratuits et partagés : quatre essais au plus. Saturé, le serveur demande d'attendre 10 secondes
+  for (const [url, pause] of [[SERVEURS[0], 0], [SERVEURS[1], 0], [SERVEURS[0], 12000], [SERVEURS[0], 15000]]) {
     if (navigator.onLine === false) throw new TypeError('Pas de réseau');
-    if (i === 2) await attendre(8000);
+    if (pause) { patienter(); await attendre(pause); }
     const stop = new AbortController(); const minuteur = setTimeout(() => stop.abort(), 50000);
     try {
       const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: requete(point, kmMax) }), signal: stop.signal, credentials: 'omit' });

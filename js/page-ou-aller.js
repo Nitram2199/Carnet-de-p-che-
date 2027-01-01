@@ -90,7 +90,7 @@ export async function pageOuAller(params) {
         if (horsLigne) { await reponse([], null, coins.length ? 'Pas de réseau : je te propose tes coins enregistrés.' : 'Pas de réseau, et aucun coin enregistré pour l’instant.'); return amener(); }
         const b = f.querySelector('.prise'); b.disabled = true; zone.innerHTML = html`<div class="carte attente" id="recherche">${brut(icone('sablier'))}<p><b>Je regarde la carte…</b><br>Cela peut prendre une minute. Le service est gratuit et partagé.</p></div>`; amener();
         try {
-          const d = await demanderCarte(c.depart, c.km); const lieux = lireCarte(d, c.depart, c.km); const le = Date.now();
+          const d = await demanderCarte(c.depart, c.km, () => { const t = zone.querySelector('#recherche p'); if (t && moi === tour) t.innerHTML = html`<b>Le service est très demandé…</b><br>Je réessaie tout seul dans quelques secondes. Garde cette page ouverte.`; }); const lieux = lireCarte(d, c.depart, c.km); const le = Date.now();
           const neuf = { depart: c.depart, km: c.km, le, lieux }; const avant = (await lireMemoire());
           await garder({ ...avant, zones: [neuf, ...avant.zones.filter((x) => !(memePoint(x.depart, c.depart) && x.km <= c.km))].slice(0, 3) });
           if (moi === tour) await reponse(lieux, le, '');
