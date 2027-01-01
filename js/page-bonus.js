@@ -8,7 +8,7 @@ import { statistiques, statsTouches, meilleur, memeLieu } from './stats.js';
 import { toutLire, lire, ecrire, nouvelId } from './base.js';
 import { cartesStatsMeteo } from './page-meteo.js';
 
-export const raccourcis = () => html`<div class="raccourcis">${[['coins', 'lieu', 'Mes coins'], ['photos', 'photo', 'Photos'], ['stats', 'stats', 'Bilan']].map(([h, i, t]) => html`<a href="#/${h}">${brut(icone(i))}<span>${t}</span></a>`)}</div>`;
+export const raccourcis = () => html`<a class="bouton principal ou-aller" href="#/ou-aller">${brut(icone('boussole'))} Où aller ?</a><div class="raccourcis">${[['coins', 'lieu', 'Mes coins'], ['photos', 'photo', 'Photos'], ['stats', 'stats', 'Bilan']].map(([h, i, t]) => html`<a href="#/${h}">${brut(icone(i))}<span>${t}</span></a>`)}</div>`;
 
 /* ---------- Statistiques ---------- */
 const barres = (l, detail, mot = 'prise', mots) => { const max = l[0]?.nb || 1; return html`<ul class="barres">${l.slice(0, 5).map((x) => html`<li><p><b>${x.nom}</b><span>${pluriel(x.nb, mot, mots)}</span></p><i style="width:${(x.nb / max) * 100}%"></i>${detail ? html`<small>${detail(x)}</small>` : ''}</li>`)}</ul>`; };

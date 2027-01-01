@@ -67,14 +67,15 @@ export async function afficherAlerte() {
 }
 
 /* ---------- Choix du lieu (formulaire de sortie et page météo) ---------- */
-export const blocLieu = html`<div class="champ" id="lieu-meteo"><span>Lieu pour la météo</span><p class="lieu-choisi" aria-live="polite"></p>
+export const choixLieu = (titre, aide) => html`<div class="champ" id="lieu-meteo"><span>${titre}</span><p class="lieu-choisi" aria-live="polite"></p>
   <button type="button" class="bouton" data-position>${brut(icone('lieu'))} Ma position</button><div class="puces-choix" data-coins></div>
   <div class="ajout"><input data-commune autocomplete="off" enterkeyhint="search" maxlength="80" aria-label="Chercher une commune" placeholder="Ou une commune"><button type="button" class="bouton" data-chercher>Chercher</button></div>
-  <ul class="communes" aria-live="polite"></ul><p class="petit">Facultatif. Seule une position arrondie (environ 1 km) part vers Open-Meteo. Tes coins précis restent dans ce téléphone.</p></div>`;
+  <ul class="communes" aria-live="polite"></ul><p class="petit">${aide}</p></div>`;
+export const blocLieu = choixLieu('Lieu pour la météo', 'Facultatif. Seule une position arrondie (environ 1 km) part vers Open-Meteo. Tes coins précis restent dans ce téléphone.');
 const memeNom = (a, b) => (a || '').trim().toLocaleLowerCase('fr') === (b || '').trim().toLocaleLowerCase('fr');
 
 // Renvoie { lieu(), suivre(nom) } : suivre choisit tout seul le coin qui porte le nom tapé
-export async function brancherLieu(page, depart) {
+export async function brancherLieu(page, depart, sansLieu = 'Choisis un coin ou une commune, ou continue sans météo.') {
   const z = page.querySelector('#lieu-meteo'); const el = (s) => z.querySelector(s);
   let lieu = depart || null; let suivi = false; let essai = 0;
   const coins = (await toutLire('lieux')).filter((c) => c.gps).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
@@ -94,7 +95,7 @@ export async function brancherLieu(page, depart) {
       const l = await chercherCommune(nom); if (moi !== essai) return;
       liste.innerHTML = l.length ? html`${l.map((c, i) => html`<li><button type="button" class="bouton" data-i="${i}"><b>${c.nom}</b>${c.detail ? html`<small>${c.detail}</small>` : ''}</button></li>`)}` : html`<li>Aucune commune trouvée. Vérifie l’orthographe.</li>`;
       liste.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { choisir(l[b.dataset.i]); el('[data-commune]').value = ''; } };
-    } catch (e) { console.warn(e); if (moi === essai) liste.innerHTML = html`<li>La recherche ne répond pas. Tu peux enregistrer quand même et choisir le lieu plus tard.</li>`; }
+    } catch (e) { console.warn(e); if (moi === essai) liste.innerHTML = html`<li>La recherche ne répond pas. Réessaie plus tard : tes coins et « Ma position » marchent quand même.</li>`; }
   };
   el('[data-commune]').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); chercher(); } });
   z.addEventListener('click', (e) => {
@@ -107,7 +108,7 @@ export async function brancherLieu(page, depart) {
       if (!navigator.geolocation) { message('Ce téléphone ne donne pas sa position.'); return; }
       const avant = b.innerHTML; b.disabled = true; b.textContent = 'Je cherche…'; const moi = ++essai; const remettre = () => { b.disabled = false; b.innerHTML = avant; };
       navigator.geolocation.getCurrentPosition(({ coords }) => { remettre(); if (moi === essai) { choisir(lieuArrondi({ source: 'position', nom: 'Ma position', lat: coords.latitude, lon: coords.longitude })); message('Position notée.'); } },
-        (err) => { remettre(); message(err.code === 1 ? 'Position refusée. Choisis un coin ou une commune, ou continue sans météo.' : ERREURS_GPS[err.code] || ERREURS_GPS[2]); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+        (err) => { remettre(); message(err.code === 1 ? `Position refusée. ${sansLieu}` : ERREURS_GPS[err.code] || ERREURS_GPS[2]); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
     }
   });
   return { lieu: () => lieu, suivre(nom) { if (lieu && !suivi) return; const c = nom && coins.find((x) => memeNom(x.nom, nom)); if (c) choisir(depuisCoin(c), true); else if (suivi) choisir(null); } };

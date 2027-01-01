@@ -14,6 +14,7 @@ import { pageTampons, pageDuel } from './page-jeu.js';
 import { pageReglages } from './page-reglages.js';
 import { pageMeteo, afficherAlerte } from './page-meteo.js';
 import { synchroniser } from './meteo.js';
+import { pageOuAller, pagePostes } from './page-ou-aller.js';
 
 const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['aide', 'Aide'], ['reglages', 'Réglages']];
 const ROUTES = [
@@ -52,6 +53,8 @@ const ROUTES = [
   [/^tampons$/, () => pageTampons()],
   [/^duel\/([\w-]+)$/, (i) => pageDuel(i)],
   [/^meteo\/(sortie|prise|touche)\/([\w-]+)$/, (g, q, i) => pageMeteo(g, i)],
+  [/^ou-aller$/, (_, q) => pageOuAller(q)],
+  [/^postes\/([\w-]+)$/, (i, q) => pagePostes(i, q)],
   [/^reglages$/, () => pageReglages()],
 ];
 const page = document.getElementById('page');

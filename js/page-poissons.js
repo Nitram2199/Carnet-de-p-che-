@@ -58,7 +58,7 @@ export async function fiche(id) {
       ${parPecheur.length > 1 ? html`<p class="records">${parPecheur.map(([n, p]) => html`<span><b>${n}</b> ${mesure(p)}</span>`)}</p>` : ''}
       <section class="carte"><h2>Comment le reconnaître</h2><ul class="puces">${e.reconnaitre.map((t) => html`<li>${t}</li>`)}</ul></section>
       <section class="carte"><h2>À ne pas confondre</h2><p>${e.confusions}</p></section>
-      <section class="carte"><h2>Où le chercher</h2><p>${e.ou}</p></section>
+      <section class="carte"><h2>Où le chercher</h2><p>${e.ou}</p><a class="bouton" href="#/postes/${id}">Voir le schéma des postes</a><a class="bouton" href="#/ou-aller?espece=${id}">${brut(icone('boussole'))} Où aller ?</a></section>
       <section class="carte"><h2>Quelle saison</h2><p>${e.saison}</p></section>
       <section class="carte"><h2>Avec quoi le pêcher</h2>
         <h3>Appâts</h3><p class="pastilles">${e.appats.map((a) => html`<span>${a}</span>`)}</p>
@@ -113,6 +113,7 @@ export async function credits() {
       <ul class="credits">${ESPECES.map((e, i) => { const p = PLANCHES[e.id]; return html`<li><b>Pl. ${romain(i)}. ${e.nom}</b><p><em lang="la">${e.latin}</em></p>${p ? html`<p>Auteur : ${p.auteur}, ${p.annee}</p><p>Ouvrage : ${p.ouvrage}</p><p>Légende d’origine : ${p.legende}</p><p>Licence : ${p.licence}</p><a href="${p.source}" target="_blank" rel="noopener">Voir la source (avec réseau)</a>` : html`<p>Planche à venir.</p>`}</li>`; })}</ul>
       <p class="petit">Images modifiées pour ce carnet : poissons détourés, tournés vers la droite et compressés. Les anciens noms latins ont parfois changé depuis.</p>
       <section class="carte"><h2>Météo</h2><p>Données météo : Open-Meteo</p><p class="petit">Service gratuit, sous licence CC BY 4.0. Valeurs arrondies pour ce carnet.</p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Voir Open-Meteo (avec réseau)</a><br><a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">Voir la licence</a></section>
+      <section class="carte"><h2>Carte</h2><p>© OpenStreetMap, ses contributeurs</p><p class="petit">Données sous licence ODbL, demandées par le service Overpass.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Voir OpenStreetMap (avec réseau)</a></section>
       <section class="carte"><h2>Polices</h2><p>EB Garamond, par Georg Duffner et Octavio Pardo.</p><p>Source Sans 3, par Paul D. Hunt (Adobe).</p><p>Toutes deux sous licence libre SIL Open Font License 1.1.</p></section>`,
   };
 }
