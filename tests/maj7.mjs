@@ -1,11 +1,11 @@
-// Mise à jour 6.0.0 vers 7.0.0 : chaque enregistrement et chaque photo doivent rester identiques, puis tout marcher hors ligne.
+// Mise à jour depuis la 6.0.0 (maj) ou la 7.0.0 (maj8) : chaque enregistrement et chaque photo doivent rester identiques, puis tout marcher hors ligne.
 // node tests/maj7.mjs maj [dossier-captures]
 import { mkdtemp } from 'fs/promises';
 import { execSync } from 'child_process';
 import { tmpdir } from 'os';
 import assert from 'assert/strict';
 import { racine, serveur, site, URL0, erreurs, ouvrir, photo, ok } from './commun.mjs';
-site.dossier = (await mkdtemp(tmpdir() + '/v6-')) + '/'; execSync(`git -C '${racine}' archive 3c67bbf | tar -x -C '${site.dossier}'`);
+site.dossier = (await mkdtemp(tmpdir() + '/v6-')) + '/'; execSync(`git -C '${racine}' archive ${process.argv[2] === 'maj8' ? '0506d1e' : '3c67bbf'} | tar -x -C '${site.dossier}'`);
 const tel = await mkdtemp(tmpdir() + '/tel-'); let [c, p] = await ouvrir(tel);
 await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForSelector('.tuile');
 const tout = () => p.evaluate(async () => { const db = await new Promise((r, k) => { const o = indexedDB.open('carnet-de-peche'); o.onsuccess = () => r(o.result); o.onerror = k; }); const s = { version: db.version }; for (const n of [...db.objectStoreNames]) { const t = db.transaction(n).objectStore(n); const lu = (q) => new Promise((r) => { q.onsuccess = () => r(q.result); }); s[n] = [await lu(t.getAllKeys()), (await lu(t.getAll())).map((x) => JSON.stringify(x, (_, v) => (v instanceof ArrayBuffer ? [...new Uint8Array(v)].join() : v)))]; } db.close(); return s; });
@@ -19,8 +19,8 @@ await p.evaluate(async () => {
 });
 await p.reload(); await p.getByText('1 / 16').waitFor(); const avant = await tout(); assert.equal(avant.prises[0].length, 3); await c.close();
 site.dossier = racine; [c, p] = await ouvrir(tel); await p.locator('#mise-a-jour button').click();
-await p.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0].endsWith('7.0.0'); }); await p.locator('.tuile.trouve .planche').waitFor(); await p.getByText('1 / 16').waitFor();
-assert.deepEqual(await tout(), avant); ok('mise à jour depuis la 6.0.0 : données et photo identiques, octet par octet'); await c.close();
+await p.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0].endsWith('8.0.0'); }); await p.locator('.tuile.trouve .planche').waitFor(); await p.getByText('1 / 16').waitFor();
+{ const { version, meteo, ...reste } = await tout(); const { version: v0, ...anciens } = avant; assert.deepEqual([v0, version, meteo[0]], [4, 5, []]); assert.deepEqual(reste, anciens); } ok('mise à jour de la base : données et photo identiques, octet par octet'); await c.close();
 serveur.closeAllConnections(); await new Promise((r) => serveur.close(r)); [c, p] = await ouvrir(tel); erreurs.length = 0;
 await p.goto(`${URL0}#/poisson/carpe`); await p.locator('.collee img').waitFor(); await p.getByText('35 cm').first().waitFor(); await p.waitForTimeout(2300); await photo(p, 'd1-apres-maj');
 await p.goto(`${URL0}#/journal`); await p.getByText('Étang').first().waitFor(); assert.deepEqual(await tout().then((x) => [x.prises, x.photos]), [avant.prises, avant.photos]); await c.close();

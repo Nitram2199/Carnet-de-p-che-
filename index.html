@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet de Pêche</title>
 <meta name="description" content="Mon journal de pêche, utilisable sans réseau.">
@@ -25,6 +25,7 @@
 <div id="guirlande" aria-hidden="true"></div>
 <header><b>Carnet de Pêche</b><span id="branche" aria-hidden="true"></span></header>
 <div id="mise-a-jour" role="status" hidden><span>Une nouvelle version est prête. Ton carnet est conservé.</span><button type="button" class="bouton">Mettre à jour</button></div>
+<div id="alerte-meteo" role="alert" hidden></div>
 <main id="page"></main>
 <div id="paysage" aria-hidden="true"></div>
 <div id="barre"></div>

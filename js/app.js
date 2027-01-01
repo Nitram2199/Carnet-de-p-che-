@@ -12,6 +12,8 @@ import { modeGants, formulaireTouche } from './page-gants.js';
 import { formulaireBilan, pageCompetences, pageBoite, formulaireMateriel, musee } from './page-coin.js';
 import { pageTampons, pageDuel } from './page-jeu.js';
 import { pageReglages } from './page-reglages.js';
+import { pageMeteo, afficherAlerte } from './page-meteo.js';
+import { synchroniser } from './meteo.js';
 
 const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['aide', 'Aide'], ['reglages', 'Réglages']];
 const ROUTES = [
@@ -49,12 +51,13 @@ const ROUTES = [
   [/^photos$/, () => galerie()],
   [/^tampons$/, () => pageTampons()],
   [/^duel\/([\w-]+)$/, (i) => pageDuel(i)],
+  [/^meteo\/(sortie|prise|touche)\/([\w-]+)$/, (g, q, i) => pageMeteo(g, i)],
   [/^reglages$/, () => pageReglages()],
 ];
 const page = document.getElementById('page');
 const barre = document.getElementById('barre');
 const positions = new Map();
-let actuelle = null; let tour = 0;
+let figee = false; let attenteMeteo; let actuelle = null; let tour = 0;
 
 // Remplace la page en cours, pour que « retour » ne ramène pas à un formulaire déjà enregistré
 const aller = (h) => (location.hash === h ? afficher() : location.replace(h));
@@ -66,7 +69,7 @@ async function afficher() {
   if (actuelle?.memoire && actuelle.route !== route) positions.set(actuelle.route, actuelle.defilement);
   let vue = null;
   try {
-    for (const [r, f] of ROUTES) { const m = route.match(r); if (m) { vue = await f(m[1], new URLSearchParams(requete)); break; } }
+    for (const [r, f] of ROUTES) { const m = route.match(r); if (m) { vue = await f(m[1], new URLSearchParams(requete), m[2]); break; } }
   } catch (e) {
     console.error(e);
     vue = { onglet: null, titre: 'Oups', corps: html`<div class="carte"><p>Le carnet n’a pas pu s’ouvrir. Tes données ne sont pas effacées. Ferme l’application et rouvre-la.</p><p>Si tu es en navigation privée, ouvre une fenêtre normale.</p></div>` };
@@ -87,6 +90,9 @@ async function afficher() {
   barre.querySelector('#annuler')?.addEventListener('click', () => { vue.annuler?.(); aller(vue.retour); });
   vue.apres?.(page, aller, afficher);
   libererPhotos(page);
+  figee = !!(vue.formulaire || vue.plein);
+  afficherAlerte().catch((e) => console.error(e));
+  clearTimeout(attenteMeteo); attenteMeteo = setTimeout(synchroniser, 250); // après l'affichage, sans jamais le retarder
   actuelle = { route, requete, memoire: vue.memoire, defilement: 0 };
   if (!memePage) {
     scrollTo(0, vue.memoire ? positions.get(route) || 0 : 0);
@@ -95,6 +101,12 @@ async function afficher() {
 }
 addEventListener('scroll', () => { if (actuelle) actuelle.defilement = scrollY; }, { passive: true });
 addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); afficher(); });
+
+// Météo : reçue en arrière-plan. On ne redessine jamais une page où l'on est en train d'écrire.
+document.addEventListener('meteo', () => { if (figee || document.querySelector('dialog[open]')) afficherAlerte().catch((e) => console.error(e)); else if (/^(journal|sortie|prise|stats)/.test(actuelle?.route)) afficher(); else afficherAlerte().catch((e) => console.error(e)); });
+addEventListener('online', () => synchroniser({ insister: true }));
+const surveiller = () => { if (!document.hidden) { synchroniser(); afficherAlerte().catch((e) => console.error(e)); } };
+document.addEventListener('visibilitychange', surveiller); setInterval(surveiller, 10 * 60000);
 
 // Pose ou retire le décor de fin d'année
 let decor = null;

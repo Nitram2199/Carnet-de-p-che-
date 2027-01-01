@@ -11,12 +11,18 @@ const enBase64 = (tampon) => new Promise((ok, ko) => {
 });
 const depuisBase64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)).buffer;
 
+// Même arrondie, une position prise sur place ou venant d'un coin reste dans le téléphone ; celle d'une commune est publique
+function sansPosition(m) {
+  const { pt, ...auto } = m.auto || {}; const { lat, lon, ...lieu } = m.lieu || {};
+  return m.lieu?.source === 'commune' ? m : { ...m, ...(m.lieu && { lieu }), ...(m.auto && { auto }) };
+}
 // Les positions GPS ne sortent du téléphone que si l'utilisateur le demande
 export async function creerSauvegarde(avecGps = false) {
-  const [prises, sorties, especes, coins, touches, competences, materiel] = await Promise.all(['prises', 'sorties', 'especes', 'lieux', 'touches', 'competences', 'materiel'].map(toutLire));
+  const [prises, sorties, especes, coins, touches, competences, materiel, releves] = await Promise.all(['prises', 'sorties', 'especes', 'lieux', 'touches', 'competences', 'materiel', 'meteo'].map(toutLire));
+  const meteo = releves.map(({ previsions, ...m }) => (avecGps ? m : sansPosition(m)));
   const lieux = coins.map(({ gps, ...c }) => (avecGps && gps ? { ...c, gps } : c));
   const checklist = await lire('reglages', 'checklist');
-  const debut = JSON.stringify({ application: 'carnet-de-peche', format: FORMAT, creeLe: new Date().toISOString(), prises, sorties, especes, ...(lieux.length && { lieux }), ...(touches.length && { touches }), ...(competences.length && { competences }), ...(materiel.length && { materiel }), ...(checklist && { checklist }) });
+  const debut = JSON.stringify({ application: 'carnet-de-peche', format: FORMAT, creeLe: new Date().toISOString(), prises, sorties, especes, ...(lieux.length && { lieux }), ...(touches.length && { touches }), ...(competences.length && { competences }), ...(materiel.length && { materiel }), ...(meteo.length && { meteo }), ...(checklist && { checklist }) });
   // Les photos sont ajoutées une par une pour ne pas remplir la mémoire du téléphone
   const morceaux = [debut.slice(0, -1), ',"photos":['];
   let premiere = true;
@@ -49,6 +55,17 @@ const nb = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
 const refId = (v) => (typeof v === 'string' && ID.test(v) ? v : null);
 const gpsValide = (g) => (Number.isFinite(g?.lat) && Math.abs(g.lat) <= 90 && Number.isFinite(g?.lon) && Math.abs(g.lon) <= 180 ? { lat: g.lat, lon: g.lon, precision: nb(g.precision) || 0 } : null);
 const jour = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) ? v : null);
+const reel = (v, min, max) => (typeof v === 'number' && v >= min && v <= max ? v : null);
+const horaire = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null);
+const BORNES = { temp: [-60, 60], ressenti: [-80, 70], vent: [0, 300], rafales: [0, 400], direction: [0, 360], pluie: [0, 500], nuages: [0, 100], pression: [850, 1100], code: [0, 99] };
+const valeurs = (v) => ({ ...Object.fromEntries(Object.entries(BORNES).map(([c, b]) => [c, reel(v[c], ...b)])), tendance: ['monte', 'stable', 'baisse'].includes(v.tendance) ? v.tendance : null, lever: horaire(v.lever), coucher: horaire(v.coucher) });
+const remplies = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null));
+function nettoyerMeteo(m) {
+  if (!['sortie', 'prise', 'touche'].includes(m.genre)) return null;
+  const g = gpsValide(m.lieu); const l = m.lieu && texte(m.lieu.nom, 80) ? { source: ['position', 'coin', 'commune'].includes(m.lieu.source) ? m.lieu.source : 'commune', nom: texte(m.lieu.nom, 80), ...(texte(m.lieu.detail, 120) && { detail: texte(m.lieu.detail, 120) }), ...(g && { lat: Math.round(g.lat * 100) / 100, lon: Math.round(g.lon * 100) / 100 }) } : null;
+  const a = m.auto && Number.isFinite(m.auto.t) && Number.isFinite(m.auto.le) ? { ...valeurs(m.auto), t: m.auto.t, le: m.auto.le, ...(/^-?\d+\.\d\d,-?\d+\.\d\d$/.test(m.auto.pt) && { pt: m.auto.pt }) } : null;
+  return { id: m.id, genre: m.genre, lieu: l, ...(horaire(m.heure) && { heure: m.heure }), auto: a, saisie: remplies(valeurs(m.saisie || {})) };
+}
 const NETTOYER = {
   prises: (p) => (isNaN(Date.parse(p.date)) ? null : { ...p, especeId: refId(p.especeId) || 'inconnue', date: new Date(p.date).toISOString(), tailleCm: nb(p.tailleCm), poidsG: nb(p.poidsG), appat: texte(p.appat), pecheur: texte(p.pecheur), note: texte(p.note), devenir: ['relache', 'garde'].includes(p.devenir) ? p.devenir : '', sortieId: refId(p.sortieId), photoId: refId(p.photoId), ...('aCompleter' in p && { aCompleter: p.aCompleter === true }) }),
   touches: (t) => (isNaN(Date.parse(t.date)) || !['touche', 'rate'].includes(t.type) ? null : { ...t, date: new Date(t.date).toISOString(), cause: ['decroche', 'casse', 'ferrage'].includes(t.cause) ? t.cause : '', appat: texte(t.appat), pecheur: texte(t.pecheur), note: texte(t.note), sortieId: refId(t.sortieId), aCompleter: t.aCompleter === true }),
@@ -56,6 +73,7 @@ const NETTOYER = {
   competences: (c) => ({ id: c.id, date: jour(c.date) }),
   materiel: (x) => (!texte(x.nom).trim() ? null : { ...x, nom: texte(x.nom, 80), etat: ['moi', 'prete', 'emprunte', 'achat'].includes(x.etat) ? x.etat : 'moi', personne: texte(x.personne, 80), depuis: jour(x.depuis), note: texte(x.note) }),
   lieux: (l) => (!texte(l.nom).trim() ? null : { ...l, nom: texte(l.nom, 80), note: texte(l.note), gps: gpsValide(l.gps) }),
+  meteo: nettoyerMeteo,
   especes: (e) => ({ ...e, tailleMin: nb(e.tailleMin), regles: texte(e.regles), desequilibre: ['oui', 'selon', 'non'].includes(e.desequilibre) ? e.desequilibre : 'non' }),
 };
 
@@ -72,7 +90,7 @@ export async function fusionner(d) {
   const operations = [];
   const bilan = { prises: 0, sorties: 0, photos: 0, touches: 0, competences: 0, materiel: 0, ignorees: 0 };
   const photosUtiles = new Set();
-  for (const m of ['sorties', 'especes', 'lieux', 'prises', 'touches', 'competences', 'materiel']) {
+  for (const m of ['sorties', 'especes', 'lieux', 'prises', 'touches', 'competences', 'materiel', 'meteo']) {
     const ici = new Map((await toutLire(m)).map((x) => [x.id, x]));
     for (const x of Array.isArray(d[m]) ? d[m] : []) {
       const propre = x && refId(x.id) ? NETTOYER[m](x) : null;
@@ -83,6 +101,13 @@ export async function fusionner(d) {
       if (m === 'lieux' && local) {
         if (local.modifieLe >= propre.modifieLe) { if (!local.gps && propre.gps && local.modifieLe === propre.modifieLe) operations.push(['mettre', m, { ...local, gps: propre.gps }]); continue; }
         propre.gps ||= local.gps;
+      }
+      // Météo : on complète ce qui manque d'un côté avec l'autre, les corrections les plus récentes gagnent
+      if (m === 'meteo' && local) {
+        const [neuf, vieux] = local.modifieLe >= propre.modifieLe ? [local, propre] : [propre, local];
+        const complet = { ...neuf, auto: neuf.auto || vieux.auto || null }; if (neuf.lieu && vieux.lieu && neuf.lieu.lat === undefined && neuf.lieu.nom === vieux.lieu.nom) complet.lieu = vieux.lieu;
+        if (JSON.stringify(complet) !== JSON.stringify(local)) operations.push(['mettre', m, complet]);
+        continue;
       }
       if (local && local.modifieLe >= propre.modifieLe) continue;
       if (local?.photoId && local.photoId !== propre.photoId) operations.push(['enlever', 'photos', local.photoId]);

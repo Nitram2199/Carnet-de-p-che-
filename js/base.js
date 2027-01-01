@@ -2,8 +2,8 @@
 // RÈGLE D'OR : une mise à jour ne supprime jamais un magasin ni un champ. Pour évoluer,
 // augmenter VERSION_BASE et ajouter un bloc « if (ancienne < N) » qui ne fait qu'ajouter.
 export const NOM_BASE = 'carnet-de-peche';
-const VERSION_BASE = 4;
-export const MAGASINS = ['prises', 'sorties', 'especes', 'photos', 'reglages', 'lieux', 'touches', 'competences', 'materiel'];
+const VERSION_BASE = 5;
+export const MAGASINS = ['prises', 'sorties', 'especes', 'photos', 'reglages', 'lieux', 'touches', 'competences', 'materiel', 'meteo'];
 
 let ouverture;
 export function ouvrir() {
@@ -22,6 +22,7 @@ export function ouvrir() {
       if (ancienne < 2) db.createObjectStore('lieux', { keyPath: 'id' }); // « Mes coins »
       if (ancienne < 3) db.createObjectStore('touches', { keyPath: 'id' }); // touches et ratés, à part des prises
       if (ancienne < 4) for (const m of ['competences', 'materiel']) db.createObjectStore(m, { keyPath: 'id' }); // médailles et boîte à pêche
+      if (ancienne < 5) db.createObjectStore('meteo', { keyPath: 'id' }); // relevés météo, à part : les fiches existantes ne changent pas
     };
     r.onsuccess = () => {
       r.result.onversionchange = () => { r.result.close(); ouverture = null; };
@@ -52,6 +53,15 @@ export async function ecrire(operations) {
         else t.objectStore(magasin).delete(val);
       }
     } catch (e) { t.abort(); ko(e); }
+  });
+}
+
+// Relit et réécrit un objet d'un seul tenant : deux changements simultanés ne s'effacent pas. f renvoie null pour ne rien changer.
+export async function modifier(magasin, id, f) {
+  const t = (await ouvrir()).transaction(magasin, 'readwrite'); const m = t.objectStore(magasin);
+  await new Promise((ok, ko) => {
+    t.oncomplete = ok; t.onabort = () => ko(t.error || new Error('Écriture annulée'));
+    const q = m.get(id); q.onsuccess = () => { const x = f(q.result); if (x) m.put(x); };
   });
 }
 

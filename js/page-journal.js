@@ -1,20 +1,23 @@
-import { html, brut, bulle, fr, poids, pluriel, belleDate, dateCourte, heure, jourLocal, dateDuJour, nombre, message, uniques, confirmer } from './outils.js';
+import { html, brut, bulle, fr, poids, pluriel, belleDate, dateCourte, heure, heureLocale, jourLocal, dateDuJour, nombre, message, uniques, confirmer } from './outils.js';
 import { especeParId } from './especes.js';
 import { poisson, icone } from './dessins.js';
 import { charger, plusGros, pecheursConnus } from './donnees.js';
-import { ecrire, nouvelId } from './base.js';
+import { ecrire, lire, nouvelId } from './base.js';
 import { nouveauxTampons } from './jeu.js';
 import { raccourcis, lireCoins } from './page-bonus.js';
 import { ligneTouche, compterTouches, aCompleter, badge, CAUSES } from './page-gants.js';
 import { carteBilan, rappelBilan } from './page-coin.js';
 import { bandeTampons, feterTampons } from './page-jeu.js';
+import { carteMeteo, resumeMeteo, blocLieu, brancherLieu, noterLieu } from './page-meteo.js';
+import { synchroniser, jourParis, heureParis } from './meteo.js';
 
 const CIELS = ['Soleil', 'Nuages', 'Pluie', 'Vent', 'Brouillard', 'Gel', 'Neige', 'Orage'];
 
 export function lignePrise(p) {
   const e = especeParId(p.especeId);
   const infos = [p.tailleCm && `${fr(p.tailleCm)} cm`, p.poidsG && poids(p.poidsG), p.pecheur].filter(Boolean).join(' · ');
-  return html`<li><a class="ligne" href="#/prise/${p.id}${p.aCompleter ? '/modifier' : ''}">${brut(poisson(p.especeId))}<span><b>${p.aCompleter ? 'Prise' : e.nom}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(p.date)}, ${heure(p.date)}</small>${p.aCompleter ? badge : ''}</span></a></li>`;
+  const temps = resumeMeteo(p);
+  return html`<li><a class="ligne" href="#/prise/${p.id}${p.aCompleter ? '/modifier' : ''}">${brut(poisson(p.especeId))}<span><b>${p.aCompleter ? 'Prise' : e.nom}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(p.date)}, ${heure(p.date)}</small>${temps ? html`<small class="temps">${temps}</small>` : ''}${p.aCompleter ? badge : ''}</span></a></li>`;
 }
 
 function etat(s) {
@@ -82,11 +85,11 @@ export async function detailSortie(id) {
   if (!s) return null;
   const liste = prises.filter((p) => p.sortieId === id);
   const [c, t] = etat(s);
-  const meteo = [...s.meteo.ciel, s.meteo.temperature && `${s.meteo.temperature} °C`, s.meteo.texte].filter(Boolean).join(', ');
+  const meteo = [...s.meteo.ciel, s.meteo.texte].filter(Boolean).join(', ');
   const bascule = (terminee) => ecrire([['mettre', 'sorties', { ...s, terminee, modifieLe: Date.now() }]]);
   return {
     onglet: 'journal', titre: s.lieu || 'Sortie', retour: '#/journal', sortie: s.date <= jourLocal() ? id : null,
-    corps: html`<div class="carte infos"><span class="etiquette ${c}">${t}</span><p class="quand">${belleDate(s.date)}</p>
+    corps: html`${carteMeteo(s)}<div class="carte infos"><span class="etiquette ${c}">${t}</span><p class="quand">${belleDate(s.date)}</p>
         ${s.participants.length ? html`<p>${brut(icone('gens'))} ${s.participants.join(', ')}</p>` : ''}
         ${meteo ? html`<p>${brut(icone('meteo'))} ${meteo}</p>` : ''}${s.note ? html`<p class="note">${s.note}</p>` : ''}
         <a class="bouton" href="#/sortie/${id}/modifier">${brut(icone('crayon'))} Modifier</a></div>
@@ -112,22 +115,27 @@ export async function detailSortie(id) {
   };
 }
 
+// Heure de la première prise ou touche d'une sortie passée, sinon 10 h
+const premiereHeure = ({ prises, touches }, s) => { const d = [...prises, ...touches].filter((p) => p.sortieId === s.id && jourParis(Date.parse(p.date)) === s.date).map((p) => p.date).sort()[0]; return d ? heureParis(Date.parse(d)) : '10:00'; };
+
 export async function formulaireSortie(id) {
   const donnees = await charger();
   const s = id ? donnees.sorties.find((x) => x.id === id) : { lieu: '', date: jourLocal(), participants: [], meteo: { ciel: [], temperature: '', texte: '' }, note: '', terminee: false };
   if (!s) return null;
   const noms = uniques([...s.participants, ...pecheursConnus(donnees)]);
   const lieux = uniques([...(await lireCoins()).map((c) => c.nom), ...donnees.sorties.map((x) => x.lieu)]).slice(0, 8);
+  const releve = id ? await lire('meteo', id) : null;
   const participant = (n, coche) => html`<label><input type="checkbox" name="participants" value="${n}" ${coche ? 'checked' : ''}><span>${n}</span></label>`;
   return {
     onglet: 'journal', titre: id ? 'Modifier la sortie' : 'Nouvelle sortie', retour: id ? `#/sortie/${id}` : '#/journal', formulaire: true,
     corps: html`<form id="formulaire" novalidate>
       <div class="champ"><label for="lieu">Lieu</label>${lieux.length ? html`<div class="puces-choix" id="lieux">${lieux.map((l) => html`<button type="button">${l}</button>`)}</div>` : ''}<input id="lieu" name="lieu" autocomplete="off" value="${s.lieu}" placeholder="Nom du lac, de l’étang…"></div>
       <label class="champ">Date<input type="date" name="date" value="${s.date}" required></label>
+      ${blocLieu}
       <fieldset class="champ"><legend>Participants</legend><div class="choix large" id="noms">${noms.map((n) => participant(n, s.participants.includes(n)))}</div>
         <div class="duo-champ"><input id="nouveau" autocomplete="off" aria-label="Ajouter un pêcheur" placeholder="Ajouter un prénom"><button type="button" class="bouton" id="ajouter">Ajouter</button></div></fieldset>
-      <fieldset class="champ"><legend>Météo</legend><div class="choix large">${CIELS.map((x) => html`<label><input type="checkbox" name="ciel" value="${x}" ${s.meteo.ciel.includes(x) ? 'checked' : ''}><span>${x}</span></label>`)}</div></fieldset>
-      <label class="champ">Température (°C)<input name="temperature" autocomplete="off" value="${s.meteo.temperature}" placeholder="Par exemple -2"></label>
+      <fieldset class="champ"><legend>Ce que tu vois</legend><div class="choix large">${CIELS.map((x) => html`<label><input type="checkbox" name="ciel" value="${x}" ${s.meteo.ciel.includes(x) ? 'checked' : ''}><span>${x}</span></label>`)}</div></fieldset>
+      <label class="champ">Température (°C)<input name="temperature" autocomplete="off" value="${s.meteo.temperature}" placeholder="Automatique, ou la tienne"></label>
       <label class="champ">Détails météo<input name="texte" autocomplete="off" value="${s.meteo.texte}" placeholder="Eau trouble, vent du nord…"></label>
       <label class="champ">Note<textarea name="note" rows="3">${s.note}</textarea></label>
       ${id ? html`<button type="button" class="bouton danger" id="supprimer">Supprimer la sortie</button>` : ''}</form>`,
@@ -140,10 +148,12 @@ export async function formulaireSortie(id) {
         nouveau.value = '';
       };
       const marquer = () => page.querySelectorAll('#lieux button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === f.lieu.value));
-      page.querySelector('#lieux')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { f.lieu.value = b.textContent; marquer(); } });
+      page.querySelector('#lieux')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { f.lieu.value = b.textContent; marquer(); if (!id) meteoLieu?.suivre(f.lieu.value); } });
       f.lieu.addEventListener('input', marquer); marquer();
       page.querySelector('#ajouter').addEventListener('click', ajouter);
       nouveau.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } });
+      let meteoLieu = null; brancherLieu(page, releve?.lieu).then((z) => { meteoLieu = z; if (!id) z.suivre(f.lieu.value); });
+      f.lieu.addEventListener('input', () => { if (!id) meteoLieu?.suivre(f.lieu.value); });
       let occupe = false;
       f.addEventListener('submit', async (ev) => {
         ev.preventDefault(); if (occupe) return;
@@ -154,13 +164,15 @@ export async function formulaireSortie(id) {
         occupe = true;
         const coches = (nom) => [...f.querySelectorAll(`[name=${nom}]:checked`)].map((x) => x.value);
         const x = { ...s, id: id || nouvelId(), creeLe: s.creeLe ?? Date.now(), lieu: f.lieu.value.trim(), date: f.date.value, participants: coches('participants'), meteo: { ciel: coches('ciel'), temperature: temp, texte: f.texte.value.trim() }, note: f.note.value.trim(), modifieLe: Date.now() };
-        try { await ecrire([['mettre', 'sorties', x]]); message('Sortie enregistrée.'); aller(`#/sortie/${x.id}`); }
+        try { await ecrire([['mettre', 'sorties', x]]);
+          // La météo vient après : si elle échoue, la sortie est déjà à l'abri
+          if (meteoLieu) await noterLieu(x.id, 'sortie', meteoLieu.lieu(), releve?.heure || (x.date === jourLocal() ? heureLocale() : premiereHeure(donnees, x))).then(() => { synchroniser({ insister: true }); }, (e) => console.error(e)); message('Sortie enregistrée.'); aller(`#/sortie/${x.id}`); }
         catch (e) { console.error(e); message('Impossible d’enregistrer. Réessaie.'); } finally { occupe = false; }
       });
       page.querySelector('#supprimer')?.addEventListener('click', async () => {
         if (!await confirmer('Supprimer cette sortie ?', 'Ses prises, touches et ratés resteront dans ton carnet, hors sortie.', 'Oui, supprimer')) return;
         const liees = (m) => donnees[m].filter((p) => p.sortieId === id).map((p) => ['mettre', m, { ...p, sortieId: null, modifieLe: Date.now() }]);
-        await ecrire([['enlever', 'sorties', id], ...liees('prises'), ...liees('touches')]);
+        await ecrire([['enlever', 'sorties', id], ['enlever', 'meteo', id], ...liees('prises'), ...liees('touches')]);
         message('Sortie supprimée.'); aller('#/journal');
       });
     },

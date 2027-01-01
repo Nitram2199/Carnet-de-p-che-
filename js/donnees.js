@@ -1,9 +1,11 @@
 // Calculs faits à partir des prises : découvertes, records, règles modifiées.
 import { toutLire } from './base.js';
 import { ESPECES } from './especes.js';
+import { retenirMeteos } from './page-meteo.js';
 
 export async function charger() {
-  const [prises, sorties, especes, touches] = await Promise.all(['prises', 'sorties', 'especes', 'touches'].map(toutLire));
+  const [prises, sorties, especes, touches, meteo] = await Promise.all(['prises', 'sorties', 'especes', 'touches', 'meteo'].map(toutLire));
+  retenirMeteos(meteo);
   for (const l of [prises, touches]) l.sort((a, b) => b.date.localeCompare(a.date));
   sorties.sort((a, b) => b.date.localeCompare(a.date) || b.creeLe - a.creeLe);
   return { prises, sorties, touches, perso: new Map(especes.map((e) => [e.id, e])) };

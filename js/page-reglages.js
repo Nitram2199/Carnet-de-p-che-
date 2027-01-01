@@ -5,7 +5,7 @@ import { creerSauvegarde, remettreFichier, lireSauvegarde, fusionner } from './s
 
 export async function pageReglages() {
   const [nbT, nbP, nbS, nbF, derniere] = [(await cles('touches')).length, (await cles('prises')).length, (await cles('sorties')).length, (await cles('photos')).length, await lire('reglages', 'sauvegarde')];
-  const aGps = (await toutLire('lieux')).some((c) => c.gps);
+  const aGps = (await toutLire('lieux')).some((c) => c.gps) || (await toutLire('meteo')).some((m) => m.lieu && m.lieu.source !== 'commune');
   const pret = !!navigator.serviceWorker?.controller;
   const version = pret ? (await caches.keys()).find((c) => c.startsWith('carnet-de-peche-'))?.replace('carnet-de-peche-', '') : null;
   return {
@@ -13,7 +13,7 @@ export async function pageReglages() {
     corps: html`${bulle('Ton carnet vit seulement dans ce téléphone. Fais une sauvegarde de temps en temps, surtout après une belle sortie !')}
       <section class="carte"><h2>Sauvegarder</h2>
         <p>${pluriel(nbP, 'prise')}, ${pluriel(nbS, 'sortie')}, ${pluriel(nbF, 'photo')}${nbT ? `, ${pluriel(nbT, 'touche ou raté', 'touches et ratés')}` : ''}.<br>Dernière sauvegarde : <b>${derniere ? dateCourte(derniere.quand) : 'jamais'}</b></p>
-        ${aGps ? html`<label class="case"><input type="checkbox" id="avec-gps"><span>Inclure les positions GPS de mes coins<small>À cocher pour toi seul, pas pour un fichier à partager.</small></span></label>` : ''}
+        ${aGps ? html`<label class="case"><input type="checkbox" id="avec-gps"><span>Inclure les positions GPS de mes coins et de mes sorties<small>À cocher pour toi seul, pas pour un fichier à partager.</small></span></label>` : ''}
         <button class="bouton principal" id="exporter">Créer une sauvegarde</button></section>
       <section class="carte"><h2>Restaurer</h2>
         <p>Choisis un fichier de sauvegarde. Il s’ajoute à ton carnet : rien n’est effacé.</p>

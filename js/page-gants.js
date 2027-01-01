@@ -5,6 +5,7 @@ import { icone } from './dessins.js';
 import { charger, pecheursConnus } from './donnees.js';
 import { ESPECES } from './especes.js';
 import { ecrire, nouvelId } from './base.js';
+import { resumeMeteo, lienMeteo } from './page-meteo.js';
 
 export const CAUSES = { decroche: 'Décroché', casse: 'Casse', ferrage: 'Ferrage raté' };
 const TYPES = { touche: 'Touche', rate: 'Raté' };
@@ -14,7 +15,8 @@ export const badge = html`<span class="etiquette completer">À compléter</span>
 
 export function ligneTouche(t) {
   const infos = [CAUSES[t.cause], t.appat, t.pecheur].filter(Boolean).join(' · ');
-  return html`<li><a class="ligne ${t.type}" href="#/touche/${t.id}"><span class="rond-icone">${brut(icone(t.type))}</span><span><b>${TYPES[t.type]}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(t.date)}, ${heure(t.date)}</small>${t.aCompleter ? badge : ''}</span></a></li>`;
+  const temps = resumeMeteo(t);
+  return html`<li><a class="ligne ${t.type}" href="#/touche/${t.id}"><span class="rond-icone">${brut(icone(t.type))}</span><span><b>${TYPES[t.type]}</b>${infos ? html`<small>${infos}</small>` : ''}<small>${dateCourte(t.date)}, ${heure(t.date)}</small>${temps ? html`<small class="temps">${temps}</small>` : ''}${t.aCompleter ? badge : ''}</span></a></li>`;
 }
 
 /* ---------- Mode gants ---------- */
@@ -75,7 +77,7 @@ export async function modeGants(params) {
       }
       el('#gants-annuler').addEventListener('click', protege('annuler', async () => {
         const x = faites.at(-1); if (!x) return;
-        await ecrire([['enlever', x.type === 'prise' ? 'prises' : 'touches', x.id]]);
+        await ecrire([['enlever', x.type === 'prise' ? 'prises' : 'touches', x.id], ['enlever', 'meteo', x.id]]);
         faites.pop(); dire(`${x.nom} annulé${x.accord}.`); montrer(await etat());
       }));
       el('#gants-creer').addEventListener('click', protege('creer', async () => {
@@ -109,6 +111,7 @@ export async function formulaireTouche(id, params) {
       <label class="champ">Note<textarea name="note" rows="2" placeholder="Facultatif">${t0.note}</textarea></label>
       <label class="champ">Sortie<select name="sortieId"><option value="">Aucune sortie</option>${sorties.map((s) => html`<option value="${s.id}" ${s.id === t0.sortieId ? 'selected' : ''}>${s.lieu || 'Sans lieu'} (${dateCourte(`${s.date}T12:00`)})</option>`)}</select></label>
       <label class="champ">Date et heure<input type="datetime-local" name="date" value="${d0}"></label>
+      ${id ? html`<a class="bouton" href="${lienMeteo(t0)}">Météo : ${resumeMeteo(t0) || 'à compléter'}</a>` : ''}
       ${id ? html`<button type="button" class="bouton danger" id="supprimer">Supprimer</button>` : ''}</form>`,
     apres(page, aller) {
       const f = page.querySelector('form'); let occupe = false;
@@ -133,7 +136,7 @@ export async function formulaireTouche(id, params) {
       });
       page.querySelector('#supprimer')?.addEventListener('click', async () => {
         if (!await confirmer(`Supprimer ${t0.type === 'touche' ? 'cette touche' : 'ce raté'} ?`, 'Tes prises ne changent pas.', 'Oui, supprimer')) return;
-        await ecrire([['enlever', 'touches', id]]); message('Supprimé.'); aller(retour);
+        await ecrire([['enlever', 'touches', id], ['enlever', 'meteo', id]]); message('Supprimé.'); aller(retour);
       });
     },
   };

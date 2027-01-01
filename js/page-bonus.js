@@ -6,6 +6,7 @@ import { icone, poisson } from './dessins.js';
 import { CAUSES } from './page-gants.js';
 import { statistiques, statsTouches, meilleur, memeLieu } from './stats.js';
 import { toutLire, lire, ecrire, nouvelId } from './base.js';
+import { cartesStatsMeteo } from './page-meteo.js';
 
 export const raccourcis = () => html`<div class="raccourcis">${[['coins', 'lieu', 'Mes coins'], ['photos', 'photo', 'Photos'], ['stats', 'stats', 'Bilan']].map(([h, i, t]) => html`<a href="#/${h}">${brut(icone(i))}<span>${t}</span></a>`)}</div>`;
 
@@ -13,6 +14,7 @@ export const raccourcis = () => html`<div class="raccourcis">${[['coins', 'lieu'
 const barres = (l, detail, mot = 'prise', mots) => { const max = l[0]?.nb || 1; return html`<ul class="barres">${l.slice(0, 5).map((x) => html`<li><p><b>${x.nom}</b><span>${pluriel(x.nb, mot, mots)}</span></p><i style="width:${(x.nb / max) * 100}%"></i>${detail ? html`<small>${detail(x)}</small>` : ''}</li>`)}</ul>`; };
 const colonnes = (l, court, mot = 'prise', mots) => { const max = Math.max(1, ...l.map((x) => x.nb)); return html`<ul class="colonnes">${l.map((x) => html`<li><span class="cache-visuel">${x.nom} : ${pluriel(x.nb, mot, mots)}</span><b aria-hidden="true">${x.nb || ''}</b><i style="height:${(x.nb / max) * 110}px"></i><small aria-hidden="true">${court(x.nom)}</small></li>`)}</ul>`; };
 
+const barresMeteo = (l) => { const max = Math.max(1, ...l.map((x) => x.nb)); return html`<ul class="barres">${l.map((x) => html`<li><p><b>${x.nom}</b><span>${pluriel(x.nb, 'prise')}</span></p>${x.nb ? html`<i style="width:${(x.nb / max) * 100}%"></i>` : ''}</li>`)}</ul>`; };
 const heureCourte = (n) => n.replace(' à ', '-').replace('Avant ', '<').replace('Après ', '>').replace(' h', '');
 const bilanTouches = (touches, prises) => {
   if (!touches.length) return '';
@@ -41,7 +43,7 @@ export async function pageStats(params) {
       <section class="carte"><h2>Meilleurs appâts</h2>${s.appats.length ? barres(s.appats) : html`<p>Aucun appât noté.</p>`}${s.appats.length && s.sansAppat ? html`<p class="petit">${pluriel(s.sansAppat, 'prise')} sans appât noté.</p>` : ''}</section>
       <section class="carte"><h2>Meilleures heures</h2><p class="petit">« 8-10 » veut dire entre 8 h et 10 h.</p>${colonnes(s.heures, heureCourte)}</section>
       <section class="carte"><h2>Meilleurs lieux</h2>${s.lieux.length ? barres(s.lieux, (x) => `en ${pluriel(x.sorties, 'sortie')}`) : html`<p>Aucune prise rangée dans une sortie avec un lieu.</p>`}${s.lieux.length && s.sansLieu ? html`<p class="petit">${pluriel(s.sansLieu, 'prise')} sans lieu.</p>` : ''}</section>
-      <section class="carte"><h2>Meilleurs mois</h2>${colonnes(s.mois, (n) => n[0].toUpperCase())}</section>${espece ? '' : bilanTouches(donnees.touches, s.total)}`,
+      <section class="carte"><h2>Meilleurs mois</h2>${colonnes(s.mois, (n) => n[0].toUpperCase())}</section>${cartesStatsMeteo(espece ? donnees.prises.filter((p) => p.especeId === espece) : donnees.prises, barresMeteo)}${espece ? '' : bilanTouches(donnees.touches, s.total)}`,
     apres(page, aller) { page.querySelector('#espece').addEventListener('change', (e) => aller(`#/stats${e.target.value ? `?espece=${e.target.value}` : ''}`)); },
   };
 }
@@ -85,7 +87,7 @@ export async function detailCoin(id) {
   };
 }
 
-const ERREURS_GPS = { 1: 'La position est refusée. Autorise-la dans les réglages du téléphone, puis réessaie.', 2: 'Position introuvable. Va à ciel ouvert et réessaie.', 3: 'Le téléphone cherche trop longtemps. Va à ciel ouvert et réessaie.' };
+export const ERREURS_GPS = { 1: 'La position est refusée. Autorise-la dans les réglages du téléphone, puis réessaie.', 2: 'Position introuvable. Va à ciel ouvert et réessaie.', 3: 'Le téléphone cherche trop longtemps. Va à ciel ouvert et réessaie.' };
 export async function formulaireCoin(id, params) {
   const c = id ? await lire('lieux', id) : { nom: params.get('nom') || '', note: '', gps: null };
   if (!c) return null;

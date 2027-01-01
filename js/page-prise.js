@@ -4,6 +4,7 @@ import { poisson, icone } from './dessins.js';
 import { charger, decouvertes, regles, plusGros, pecheursConnus } from './donnees.js';
 import { ecrire, lire, nouvelId } from './base.js';
 import { apresCompletion } from './page-gants.js';
+import { resumeMeteo, lienMeteo } from './page-meteo.js';
 import { enFete, pluieDeFete, houx } from './fetes.js';
 import { jeuDeMots, scene, nouveauxTampons } from './jeu.js';
 import { annonceTampons, feterTampons } from './page-jeu.js';
@@ -166,7 +167,7 @@ export async function formulairePrise(id, params) {
       });
       page.querySelectorAll('[data-supprimer]').forEach((x) => x.addEventListener('click', async () => {
         if (!await confirmer('Supprimer cette prise ?', 'Elle disparaîtra du carnet avec sa photo.', 'Oui, supprimer')) return;
-        await ecrire([['enlever', 'prises', id], ...(existante.photoId ? [['enlever', 'photos', existante.photoId]] : [])]);
+        await ecrire([['enlever', 'prises', id], ['enlever', 'meteo', id], ...(existante.photoId ? [['enlever', 'photos', existante.photoId]] : [])]);
         message('Prise supprimée.'); aller(existante.sortieId ? `#/sortie/${existante.sortieId}` : '#/journal');
       }));
     },
@@ -199,7 +200,7 @@ export async function detailPrise(id) {
   const e = especeParId(p.especeId);
   const s = sorties.find((x) => x.id === p.sortieId);
   const photo = p.photoId ? await lire('photos', p.photoId) : null;
-  const lignes = [['Taille', p.tailleCm && `${fr(p.tailleCm)} cm`], ['Poids', p.poidsG && poids(p.poidsG)], ['Pêcheur', p.pecheur], ['Appât ou leurre', p.appat], ['Ensuite', nomDevenir[p.devenir]], ['Note', p.note]].filter(([, v]) => v);
+  const lignes = [['Taille', p.tailleCm && `${fr(p.tailleCm)} cm`], ['Poids', p.poidsG && poids(p.poidsG)], ['Pêcheur', p.pecheur], ['Appât ou leurre', p.appat], ['Ensuite', nomDevenir[p.devenir]], ['Météo', resumeMeteo(p)], ['Note', p.note]].filter(([, v]) => v);
   return {
     onglet: 'journal', titre: e.nom, retour: s ? `#/sortie/${s.id}` : '#/journal',
     corps: html`${photo ? html`<img class="grande-photo" src="${urlPhoto(photo)}" alt="Photo : ${e.nom}">` : html`<div class="vitrine">${brut(poisson(e.id))}</div>`}
@@ -207,6 +208,7 @@ export async function detailPrise(id) {
       ${lignes.length ? html`<dl class="carte">${lignes.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>` : ''}
       <div class="pile"><a class="bouton principal" href="#/prise/${id}/modifier">${brut(icone('crayon'))} ${e === INCONNUE ? 'Trouver l’espèce ou modifier' : 'Modifier'}</a>
       ${s ? html`<a class="bouton" href="#/sortie/${s.id}">Voir la sortie</a>` : ''}
+      <a class="bouton" href="${lienMeteo(p)}">${brut(icone('meteo'))} ${resumeMeteo(p) ? 'Corriger la météo' : 'Compléter la météo'}</a>
       ${e === INCONNUE ? '' : html`<a class="bouton" href="#/poisson/${e.id}">Voir la fiche du poisson</a>`}</div>`,
   };
 }
