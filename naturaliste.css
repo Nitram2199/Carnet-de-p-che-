@@ -1,0 +1,66 @@
+/* Style « carnet de naturaliste ». Chargé après style.css. */
+@font-face { font-family: Garamond; src: url(polices/garamond.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Garamond; src: url(polices/garamond-italique.woff2) format("woff2"); font-weight: 400 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Sans"; src: url(polices/source-sans.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+:root {
+  --eau: #e4d8bb; --eau-claire: #faf5e8; --papier: #f3ead5; --creme: #faf5e8; --bord: #8d7448;
+  --encre: #2a190f; --doux: #58432f; --mousse: #3b4f22; --riviere: #1d506c; --laiton: #a37c2f; --rouge: #8a2b1c;
+  --lagon: var(--mousse); --lagon-clair: #c9b27c; --jaune: #d9bd7b; --jaune-fonce: #a37c2f; --rose: #f1ddcd;
+  --titre: Garamond, "Hoefler Text", Georgia, serif; --filet: 1px solid var(--bord);
+}
+html { background: #e4d8bb; }
+body { font: 500 1.14rem/1.5 "Source Sans", system-ui, sans-serif; background: #e4d8bb url(textures/papier.webp); background-blend-mode: multiply; }
+body.noel :is(#neige, #guirlande, #branche, #paysage) { display: none; }
+b, strong { font-weight: 700; } h1, h2, h3 { font-weight: 600; }
+h1 { font-size: 2.3rem; line-height: 1.05; letter-spacing: -.005em; margin-bottom: 14px; } h2 { font-size: 1.55rem; line-height: 1.15; } h3 { font: italic 600 1.25rem/1.2 var(--titre); color: var(--encre); }
+small, .petit { font-size: 1.03rem; }
+:focus-visible { outline: 3px solid var(--riviere); }
+header { justify-content: center; padding: 12px 6px 10px; font-size: 1.25rem; letter-spacing: .04em; } header b { font-weight: 600; } #logo { display: none; }
+header::before, header::after { content: ""; flex: 1; height: 4px; border: solid var(--laiton); border-width: 1px 0; }
+#page { border-radius: 2px; padding: 24px 16px 26px; background: url(textures/papier.webp); box-shadow: 0 0 0 1px var(--bord), 0 2px 10px #4a341533; } #page::before { display: none; }
+
+.bouton { min-height: 58px; border: 1.5px solid var(--encre); border-radius: 3px; background: #faf5e8; box-shadow: none; font: 650 1.16rem/1.2 "Source Sans", sans-serif; } .bouton:active { transform: none; background: #e6d7b2; box-shadow: none; }
+.bouton.principal, .bouton.prise { background: var(--mousse); border-color: #253414; color: #fffdf4; box-shadow: inset 0 0 0 3px var(--mousse), inset 0 0 0 4px #c8a85c; } :is(.bouton.principal, .bouton.prise):active { background: #253414; }
+.bouton.danger { background: #faf5e8; border-color: var(--rouge); color: var(--rouge); }
+#barre { background: linear-gradient(transparent, #e4d8bb 30px); } .actions .bouton { min-height: 66px; border-radius: 3px; } .actions .prise { font-size: 1.38rem; } .actions .bouton:not(.prise), .actions .gants-lien { background: #faf5e8 !important; } .gants-lien small { font: 650 1rem/1 "Source Sans", sans-serif; }
+nav { gap: 0; padding: 0; background: #faf5e8; border-top: 1.5px solid var(--encre); } nav a { transform: none; border-radius: 0; padding-top: 10px; font: 650 1.03rem/1.2 "Source Sans", sans-serif; } nav a + a { border-left: 1px solid #cbb888; }
+nav :is(.poissons, .journal, .aide, .reglages) { background: none; } nav a[aria-current] { background: var(--encre); color: #fffdf4; text-decoration: none; box-shadow: inset 0 4px 0 var(--laiton); }
+
+/* Note en marge (remplace la bulle) */
+.marge { margin: 0 0 18px; padding: 2px 0 2px 14px; border-left: 3px solid var(--mousse); font: italic 500 1.27rem/1.32 var(--titre); }
+.compteur { font: 600 1.25rem/1.2 var(--titre); margin-bottom: 16px; } .compteur strong { font-size: 1.8rem; color: var(--encre); font-variant-numeric: lining-nums; }
+.jauge { height: 15px; margin-top: 7px; border-radius: 0; border: 1px solid var(--encre); background: repeating-linear-gradient(90deg, transparent 0 calc(6.25% - 1px), #2a190f88 calc(6.25% - 1px) 6.25%) #faf5e8; } .jauge i { border-radius: 0; background: var(--laiton); mix-blend-mode: multiply; }
+
+/* Encyclopédie : étiquettes de collection */
+.grille { gap: 10px; } .tuile { min-height: 168px; grid-template-rows: auto 1fr auto auto; align-content: stretch; gap: 3px; padding: 8px 8px 10px; border: 1px solid var(--bord); border-radius: 2px; background: #faf5e8; box-shadow: inset 0 0 0 3px #faf5e8, inset 0 0 0 4px #cdb98a; font: 600 1.28rem/1.1 var(--titre); } .tuile:active { transform: none; background: #ece0c1; }
+.tuile.trouve { background: #fffcf2; border-color: var(--encre); }
+.numero { justify-self: start; padding-left: 4px; font: 500 1rem/1 var(--titre); color: var(--doux); } .tuile em { font: italic 500 1.05rem/1.1 var(--titre); color: var(--doux); }
+.cadre-planche { display: grid; place-items: center; width: 100%; min-height: 84px; position: relative; }
+.planche { display: block; max-width: 100%; height: auto; } .tuile .planche { max-height: 84px; width: auto; max-width: 96%; }
+.planche.gris { filter: brightness(0) invert(.14) sepia(1) saturate(2.6) hue-rotate(-12deg); opacity: .92; }
+.sans-planche { display: grid; place-items: center; width: 100%; min-height: 76px; padding: 8px; font: italic 500 1.05rem/1.1 var(--titre); color: var(--doux); }
+.encre { display: inline-block; padding: 2px 9px 3px; border: 2px solid; outline: 1px solid; outline-offset: 2px; border-radius: 2px; color: var(--riviere); font: 700 1rem/1.15 "Source Sans", sans-serif; letter-spacing: .03em; rotate: -4deg; -webkit-mask: url(textures/encre.webp); mask: url(textures/encre.webp); -webkit-mask-clip: no-clip; mask-clip: no-clip; }
+.tuile .encre { position: absolute; right: -4px; top: -24px; font-size: .95rem; padding: 1px 6px 2px; }
+.vers-musee { border-radius: 2px; border: 1px solid var(--bord); background: #faf5e8; box-shadow: none; min-height: 66px; padding: 10px 16px; } .vers-musee svg { display: none; } .vers-musee b { font-size: 1.4rem; } .vers-musee::after { content: "›"; margin-left: auto; font: 600 2rem/1 var(--titre); }
+.pied { text-align: center; margin-top: 18px; } .pied a { display: inline-block; padding: 12px; text-underline-offset: 4px; }
+
+/* Fiche d'espèce */
+.vitrine { display: block; padding: 10px 14px 12px; border-radius: 1px; border: 1px solid var(--encre); outline: 1px solid var(--bord); outline-offset: 3px; background: #fffcf2; margin: 4px 4px 18px; position: relative; text-align: center; }
+.vitrine .numero { display: block; text-align: left; font-size: 1.1rem; min-height: 1.6em; } .vitrine .cadre-planche { padding: 12px 0 16px; min-height: 130px; } .vitrine .planche { width: 100%; max-height: 260px; object-fit: contain; }
+.vitrine em { display: block; font: italic 500 1.5rem/1.15 var(--titre); } .vitrine .credit { margin: 4px 0 0; font-size: 1rem; color: var(--doux); } .credit a { display: inline-block; padding: 6px 0; text-underline-offset: 3px; }
+.vitrine > .encre { position: absolute; right: 14px; top: 16px; z-index: 1; }
+.revele { animation: reveler 2.2s ease-out both; } @keyframes reveler { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } .dessous { position: absolute; inset: 0; display: grid; place-items: center; animation: effacer .3s 2s both; } @keyframes effacer { to { opacity: 0; } }
+.releve { border: 1px solid var(--bord); background: #faf5e8; margin-bottom: 20px; } .releve div { display: grid; grid-template-columns: 7.4em 1fr; gap: 10px; align-items: baseline; padding: 9px 14px; } .releve div + div { border-top: 1px dotted var(--bord); } .releve dt { font: italic 500 1.2rem/1.2 var(--titre); } .releve dd { font-weight: 700; font-size: 1.2rem; } .releve small { display: block; font-weight: 500; }
+.carte { border-radius: 0; box-shadow: none; background: none; padding: 14px 0 0; margin-bottom: 20px; border-top: 1px solid var(--bord); }
+.puces li { padding-left: 24px; } .puces li::before { left: 2px; top: .68em; width: 12px; height: 2px; border-radius: 0; background: var(--mousse); }
+.pastilles span, .pastilles.bleu span { border: 1px solid var(--encre); border-radius: 2px; background: #faf5e8; padding: 4px 12px; font-weight: 600; } .pastilles.bleu span { border-color: var(--riviere); color: var(--riviere); }
+.tampon-verif { border: 2px solid; outline: 1px solid; outline-offset: 2px; border-radius: 2px; color: var(--rouge); font: 700 1.1rem/1.2 "Source Sans", sans-serif; margin: 6px 4px 16px; }
+.alerte { border-radius: 2px; border: 2px solid var(--laiton); background: #f7ebc8; } .alerte.oui { border-color: var(--rouge); background: #f6e3d6; } .alerte strong { font: 700 1.18rem/1.2 "Source Sans", sans-serif; }
+.astuce { border: 1px solid var(--mousse); border-left-width: 5px; background: #eef0da; padding: 14px 16px; }
+.ligne { border-radius: 2px; border: 1px solid var(--bord); background: #faf5e8; } .ligne b { font: 600 1.3rem/1.15 var(--titre); } .ligne .planche { width: 96px; flex: none; max-height: 64px; object-fit: contain; }
+/* Photo collée dans le carnet */
+.collee { display: block; position: relative; width: min(88%, 330px); margin: 30px auto 30px; padding: 10px 10px 12px; background: #fffef9; box-shadow: 0 1px 2px #2a190f66, 0 5px 14px #2a190f33; rotate: -1.6deg; text-decoration: none; text-align: center; } .collee img { display: block; width: 100%; max-height: 300px; object-fit: cover; }
+.collee span { display: block; margin-top: 8px; font: italic 500 1.25rem/1.2 var(--titre); } .collee::before, .collee::after { content: ""; position: absolute; top: -13px; width: 84px; height: 27px; background: #e2cf9bd9; border: solid #b99d5a66; border-width: 1px 0; } .collee::before { left: -20px; rotate: -32deg; } .collee::after { right: -20px; rotate: 30deg; }
+.credits li { padding: 14px 0; border-top: 1px solid var(--bord); } .credits b { display: block; font: 600 1.35rem/1.2 var(--titre); } .credits p { margin: 2px 0; } .credits a { display: inline-block; padding: 8px 0; overflow-wrap: anywhere; }
+@media (max-width: 350px) { h1 { font-size: 2rem; } .tuile { font-size: 1.15rem; min-height: 150px; } .releve div { grid-template-columns: 6.4em 1fr; } }
+@media (prefers-reduced-motion: reduce) { .revele { animation: none; } .dessous { display: none; } }

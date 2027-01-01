@@ -62,7 +62,7 @@ const s = JSON.parse(await readFile(fichier, 'utf8')); assert.equal(s.prises.len
 
 // Hors ligne, serveur éteint et application relancée
 await c.close(); serveur.closeAllConnections(); await new Promise((r) => serveur.close(r));
-[c, p] = await ouvrir(tel); assert.match(await p.locator('.compteur').innerText(), /3 \/ 16/); assert.ok(await p.evaluate(() => document.fonts.ready.then(() => document.fonts.check('600 20px Fredoka'))));
+[c, p] = await ouvrir(tel); assert.match(await p.locator('.compteur').innerText(), /3 \/ 16/); assert.ok(await p.evaluate(() => document.fonts.ready.then(() => document.fonts.check('600 20px Garamond'))));
 await p.getByText('J’ai une prise !').click(); await p.locator('[data-espece=tanche]').click(); await bouton(p, 'Enregistrer').click(); await bouton(p, 'Super').click(); await p.waitForURL(/#\/(sortie|prise)\/[\w-]+$/); await p.goto(URL0 + '#/poissons'); await p.getByText('4 / 16').waitFor(); ok('ouverture et prise sans réseau');
 await c.close(); await ecouter(port); erreurs.splice(0, erreurs.length, ...erreurs.filter((e) => !/ERR_CONNECTION_REFUSED|Hors ligne|Failed to load|fetching the script/.test(e)));
 

@@ -3,7 +3,7 @@ import { html, brut, libererPhotos, fenetre } from './outils.js';
 import { icone, bouchon } from './dessins.js';
 import { lire } from './base.js';
 import { enFete, reglerFetes, neige, guirlande, branche, paysage } from './fetes.js';
-import { encyclopedie, fiche, modifierRegles } from './page-poissons.js';
+import { encyclopedie, fiche, modifierRegles, credits } from './page-poissons.js';
 import { formulairePrise, detailPrise, brouillon } from './page-prise.js';
 import { journal, detailSortie, formulaireSortie } from './page-journal.js';
 import { aide, noeuds, montages, relacher, mordPas, checklist } from './page-aide.js';
@@ -17,6 +17,7 @@ const ONGLETS = [['poissons', 'Poissons'], ['journal', 'Journal'], ['aide', 'Aid
 const ROUTES = [
   [/^poissons$/, () => encyclopedie()],
   [/^poisson\/([\w-]+)$/, (i) => fiche(i)],
+  [/^credits$/, () => credits()],
   [/^regles\/([\w-]+)$/, (i) => modifierRegles(i)],
   [/^nouvelle-prise$/, (_, q) => formulairePrise(null, q)],
   [/^prise\/([\w-]+)$/, (i) => detailPrise(i)],
@@ -74,6 +75,7 @@ async function afficher() {
   if (!vue) { location.replace('#/poissons'); return; }
   const memePage = actuelle?.route === route && actuelle.requete === requete;
   page.innerHTML = html`<h1 tabindex="-1">${vue.titre}</h1>${vue.corps}`;
+  document.getElementById('nature').media = vue.nature ? 'all' : 'not all'; // aperçu : seules quelques pages ont le nouveau style
   page.className = memePage ? '' : 'entree';
   document.title = `${vue.titre} · Carnet de Pêche`;
   document.body.classList.toggle('gants', !!vue.plein);

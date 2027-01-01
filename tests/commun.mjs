@@ -7,7 +7,7 @@ import assert from 'assert/strict';
 let chromium; try { ({ chromium } = createRequire('/')('playwright')); } catch { ({ chromium } = createRequire(import.meta.url)('playwright')); }
 export const racine = new URL('..', import.meta.url).pathname;
 export const partie = process.argv[2]; export const captures = process.argv[3];
-const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 export const site = { versionSW: null, dossier: racine }; // modifiables pour simuler une mise à jour
 export const serveur = createServer(async (q, r) => {
   let f = new URL(q.url, 'http://x').pathname.replace('/carnet/', '') || 'index.html';
